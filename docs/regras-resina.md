@@ -34,7 +34,7 @@ Um *suction cup* ocorre quando uma cavidade fechada (ou parcialmente fechada) de
 ### Como eliminar
 
 - **Aliviar toda cavidade fechada** antes que ela se forme no eixo Z: o primeiro furo de respiro/alívio deve abrir **o mais próximo possível da mesa de impressão** (início da cavidade na orientação de fatiamento).
-- Reorientar a peça para que cavidades naturais (copos, capacetes, bases côncavas) fiquem abertas para cima (em direção ao fundo do tanque? Não: a peça imprime de cabeça para baixo; a abertura voltada para a mesa evita criar copo voltado contra a película! Em resumo: **a abertura da cavidade deve permitir a entrada de ar antes de fechar um perímetro contínuo contra a película**).
+- **Reorientar cavidades naturais** (copos, capacetes, bases côncavas): como a peça é impressa invertida (pendente na plataforma), posicione ou incline a abertura da cavidade de modo voltado para a mesa de impressão, permitindo a entrada de ar antes que um perímetro fechado se forme contra a película.
 - Inspecionar o arquivo fatiado camada por camada (no fatiador ou em ferramentas como UVtools) para detectar cavidades fechadas residuais.
 
 ---

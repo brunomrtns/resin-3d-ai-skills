@@ -1,8 +1,8 @@
 # Auditoria do Ambiente Local (Windows 11)
 
-- **Data da auditoria**: 2026-12-14
+- **Data da auditoria**: 2026-12-14 (atualizado após instalação do Git no escopo de usuário)
 - **Sistema operacional verificado**: Microsoft Windows 11 Pro — Versão `10.0.26300` (Build `26300`), Arquitetura `64 bits`
-- **Método de verificação**: Execução real via PowerShell nativo (checagem de binários, execução de `--version`, inspeção de diretórios padrão de instalação, Registro de Desinstalação do Windows e importação de pacotes Python). Nenhuma instalação ou alteração de sistema foi realizada.
+- **Método de verificação**: Execução real via PowerShell nativo (checagem de binários, execução de `--version`, inspeção de diretórios padrão de instalação, Registro de Desinstalação do Windows e importação de pacotes Python).
 
 ---
 
@@ -17,6 +17,7 @@
 | **pip** | `26.3` (Python 3.12) | `C:\Users\Bruno\AppData\Local\Programs\Python\Python312\Scripts\pip.exe` | Confirmado via `pip --version`. |
 | **uv** | `0.13.9` (`x86_64-pc-windows-msvc`) | `C:\Users\Bruno\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uv.exe` | Confirmado via `uv --version`. |
 | **winget** | `v1.30.320` | `C:\Users\Bruno\AppData\Local\Microsoft\WindowsApps\winget.exe` | Gerenciador de pacotes nativo do Windows confirmado via `winget --version`. |
+| **Git** | `2.56.1.windows.2` (PortableGit oficial, escopo de usuário) | `C:\Users\Bruno\AppData\Local\Programs\Git\cmd\git.exe` | Confirmado via `git --version`, adicionado ao `PATH` de usuário; autenticação SSH Ed25519 configurada para GitHub. |
 
 ---
 
@@ -26,7 +27,6 @@ Verificados via `PATH`, diretórios padrão de instalação (`Program Files`, `P
 
 - **Node.js (`node`) e `npm`**: não encontrados no sistema.
 - **UVtools (`UVtools.exe` / `UVtoolsCmd.exe`)**: não encontrado.
-- **Git (`git.exe`)**: não encontrado.
 - **Bibliotecas Python para malhas e geometria** (testadas via `importlib.util.find_spec` no Python 3.12.10):
   - `trimesh`: não encontrado
   - `numpy`: não encontrado
@@ -65,7 +65,5 @@ Verificados via `PATH`, diretórios padrão de instalação (`Program Files`, `P
    - Útil para inspeção determinística de arquivos fatiados `.goo` e `.ctb` (detecção de ilhas, suction cups, resin traps e reparos pós-fatiamento) via GUI ou `UVtoolsCmd`.
 3. **Node.js LTS (>= 18) — opcional / condicional**:
    - Necessário apenas se o usuário decidir instalar servidores MCP em TypeScript/Node.js (ex.: `DMontgomery40/mcp-3D-printer-server`) ou usar ferramentas `npx`.
-4. **Git para Windows — opcional / futuro**:
-   - Necessário apenas quando o usuário decidir iniciar versionamento Git deste repositório.
-5. **Conferência do perfil da impressora no CHITUBOX v1.4.1**:
+4. **Conferência do perfil da impressora no CHITUBOX v1.4.1**:
    - Confirmar se a Elegoo Saturn 3 Ultra 12K está configurada corretamente (volume `218,88 × 122,88 × 260 mm`, resolução `11520 × 5120`, formato `.goo` ou `.ctb`) e testar conectividade de rede via ChituManager se desejado `[VERIFICAR]`.

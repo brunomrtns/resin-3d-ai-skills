@@ -20,8 +20,9 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `AGENTS.md` | Manual central de governança, regras e operação para agentes de IA e humanos. |
-| `.gitignore` | Preparação para versionamento futuro: ignora arquivos 3D pesados, fatiados, ambientes virtuais, caches e `.env`, preservando documentação, scripts, skills e logs em Markdown. |
+| `README.md` | Guia introdutório voltado a humanos (visão geral, hardware, como começar e status do ambiente). |
+| `AGENTS.md` | Manual operacional e regras de governança voltados a agentes de IA. |
+| `.gitignore` | Regras de versionamento Git: ignora arquivos 3D pesados, fatiados, ambientes virtuais, caches, segredos e `.env`, preservando documentação, scripts, skills e logs em Markdown. |
 | `hardware/` | Inventário verificado do ambiente local Windows (`ambiente-local.md`) e especificações oficiais confirmadas do hardware de impressão e pós-processamento (`impressora.md`). |
 | `docs/` | Conhecimento técnico de referência: regras de projeto/orientação/oco (`regras-resina.md`), calibração de exposição (`calibracao-resina.md`) e matriz de diagnóstico (`diagnostico-falhas.md`). |
 | `skills/` | Agent Skills modulares no padrão `SKILL.md` (com frontmatter YAML `name` e `description`), reutilizáveis por diferentes agentes. |
@@ -40,7 +41,7 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 5. **Rastreabilidade**: registre impressões relevantes, calibrações, erros, diagnósticos e mudanças de parâmetros em `logs/` seguindo `logs/TEMPLATE.md`.
 6. **Segurança e preservação**: não instale software, não altere configurações do sistema, não modifique parâmetros de impressão automaticamente e não execute comandos destrutivos sem confirmação explícita do usuário. Preserve arquivos existentes.
 7. **Execução real**: nunca declare uma ferramenta instalada, um script validado ou uma tarefa concluída sem execução e verificação efetivas. Se uma dependência faltar, reporte claramente.
-8. **Controle de versão**: não execute `git init`, não configure remotos e não publique nada automaticamente sem solicitação expressa do usuário.
+8. **Controle de versão**: nunca execute `git push --force`, nunca descarte histórico existente e não realize `commit` ou `push` para o remoto sem autorização explícita do usuário.
 
 ---
 
