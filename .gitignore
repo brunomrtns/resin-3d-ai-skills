@@ -1,0 +1,62 @@
+# Arquivos 3D pesados e formatos fatiados (não versionar binários grandes)
+*.stl
+*.STL
+*.obj
+*.OBJ
+*.fbx
+*.FBX
+*.blend
+*.blend1
+*.ctb
+*.CTB
+*.goo
+*.GOO
+*.pwmb
+*.PWMB
+*.chitubox
+*.ctp
+*.ctp_2
+*.lys
+*.3mf
+
+# Ambientes virtuais e caches Python
+.venv/
+venv/
+__pycache__/
+_pycache_/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Dependências Node.js
+node_modules/
+
+# Segredos, credenciais, chaves privadas, certificados e arquivos locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*secret*
+*credentials*
+*.local.json
+
+# Logs de execução e arquivos temporários do Windows (preservando logs/*.md)
+*.log
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+
+# Preservar documentação, scripts, skills, mcps e logs em Markdown
+!docs/**/*.md
+!hardware/**/*.md
+!skills/**/*.md
+!mcps/**/*.md
+!logs/**/*.md
+!scripts/**/*.py
+!AGENTS.md

@@ -1,0 +1,76 @@
+---
+name: validar-stl
+description: Fluxo script-first para validar arquivos STL antes do fatiamento em resina, verificando watertight, geometria non-manifold, consistência de normais, dimensões em milímetros e volume em mililitros via CLI Python (scripts/validar_stl.py).
+---
+
+# Skill: Validação Determinística de Arquivos STL (`validar-stl`)
+
+Esta skill executa a verificação técnica objetiva de um arquivo `.stl` utilizando o script determinístico `scripts/validar_stl.py` antes do fatiamento. **Nunca substitua a execução do script por estimativa subjetiva.**
+
+## Pré-requisitos e Dados Dinâmicos
+
+Antes de executar, verifique ou solicite ao usuário:
+
+1. **Caminho completo do arquivo `.stl`** no Windows 11.
+2. **Unidade física assumida pelo arquivo** (`mm`, `cm`, `m` ou `in`). Arquivos `.stl` não armazenam metadados de unidade; na ausência de confirmação, inicie informando explicitamente `--unit mm` e confirme com o usuário se as dimensões resultantes correspondem ao esperado.
+3. **Volume útil da impressora de destino**: consulte `hardware/impressora.md` (não fixe dimensões de máquina nesta skill; passe via `--build-volume X,Y,Z` se desejar checagem automática de envelope).
+4. **Interpretador Python com `trimesh`**: consulte `hardware/ambiente-local.md`. No Windows 11, utilize `.\.venv\Scripts\python.exe` (quando existir) ou `python` / `py -3.12` (evite `python3`, que pode apontar para o alias da Microsoft Store).
+
+---
+
+## Execução do Script CLI
+
+Execute no PowerShell nativo (a partir da raiz do repositório):
+
+```powershell
+# Uso padrão (assume unidade de entrada em milímetros)
+python scripts\validar_stl.py "C:\Caminho\Para\peca.stl"
+
+# Especificando unidade de entrada explicitamente (mm, cm, m, in)
+python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit cm
+
+# Comparando opcionalmente com o volume de impressão obtido de hardware/impressora.md
+python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --build-volume "<X,Y,Z>"
+
+# Saída estruturada em JSON (útil para automação/pipeline)
+python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --json
+```
+
+---
+
+## Interpretação dos Códigos de Saída
+
+| Código | Significado | Ação do Agente |
+| --- | --- | --- |
+| `0` | Malha válida (watertight, sem problemas críticos detectados) | Reportar métricas (dimensões, volume em mL, alertas informativos) e liberar para fatiamento seguindo `docs/regras-resina.md`. |
+| `1` | Malha carregada, mas **com problemas geométricos críticos** | **Alertar e bloquear recomendação direta de fatiamento.** Listar cada defeito encontrado e propor reparo via skill `prep-malha-blender`. |
+| `2` | Erro de arquivo/entrada (não encontrado, extensão inválida ou falha ao ler STL) | Reportar o erro exato ao usuário e confirmar caminho/integridade do arquivo. |
+| `3` | Dependência Python ausente (`trimesh` / `numpy`) | **Não simular resultado.** Informar claramente que `trimesh` não está instalado no interpretador usado e mostrar como criar `.venv` e instalar conforme `hardware/ambiente-local.md`. |
+
+---
+
+## Critérios Avaliados e Alertas Pré-Fatiamento
+
+Ao apresentar o relatório ao usuário, destaque sempre:
+
+1. **Integridade da malha (`watertight`)**: malha aberta pode gerar camadas falhas, vazamento de preenchimento no fatiador ou artefatos sólidos indesejados.
+2. **Arestas non-manifold e arestas de borda**:
+   - Arestas de borda (`1` face adjacente) indicam buracos abertos.
+   - Arestas com `>2` faces indicam geometria non-manifold (paredes internas, T-junctions ou cascas coladas incorretamente).
+3. **Normais / orientação de faces (`winding` e sinal do volume)**:
+   - `winding` inconsistente ou volume negativo indica normais invertidas; corrigir antes de fatiar.
+4. **Faces degeneradas e componentes desconexos**:
+   - Múltiplos corpos desconexos podem indicar fragmentos perdidos ou partes separadas que exigem atenção na orientação/suportes.
+5. **Dimensões em milímetros (`X × Y × Z`) e verificação de unidade**:
+   - Se a maior dimensão for muito pequena (`< 2 mm`) ou muito grande (`> 1000 mm`), alerte imediatamente sobre provável erro de unidade no STL e peça confirmação ao usuário (`--unit cm`, `m` ou `in`).
+   - Compare com o envelope útil lido em `hardware/impressora.md` (lembrando que inclinação e suportes aumentam o espaço ocupado).
+6. **Volume em mililitros (`mL`)**:
+   - Se a malha for watertight, o volume em `mL` serve como base determinística para estimar consumo de resina da peça (sem contar suportes/raft) e avaliar necessidade de ocar (ver `docs/regras-resina.md`).
+   - Se a malha **não** for watertight, destaque que o volume reportado é apenas estimado e não confiável até o reparo.
+
+---
+
+## Próximo Passo Recomendado
+
+- **Se houver falhas críticas (`código 1`)**: encaminhe o modelo para a skill `prep-malha-blender` (ou confirme com o usuário se deseja reparar no Blender).
+- **Se aprovado (`código 0`)**: prossiga para orientação, oco/drenagem (se aplicável) e suportes no fatiador conforme `docs/regras-resina.md`.
