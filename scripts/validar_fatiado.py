@@ -178,6 +178,46 @@ def run_uvtools_print_issues(
     return parsed, proc.stdout
 
 
+def run_uvtools_auto_repair(
+    uvtools_exe: Path,
+    sliced_path: Path,
+    output_path: Path,
+    *,
+    timeout_seconds: int = 300,
+) -> dict[str, Any]:
+    """Executa UVtoolsCmd run OperationRepairLayers para corrigir ilhas/ventosas sem sobrescrever o original."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        str(uvtools_exe),
+        "--no-progress",
+        "run",
+        str(sliced_path),
+        "OperationRepairLayers",
+        "-o",
+        str(output_path),
+    ]
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout_seconds,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"UVtoolsCmd OperationRepairLayers retornou código {proc.returncode}. "
+            f"stderr: {proc.stderr.strip() or '(vazio)'}"
+        )
+    return {
+        "executed": True,
+        "output_file": str(output_path),
+        "command": cmd,
+        "stdout_tail": proc.stdout.strip().splitlines()[-8:],
+    }
+
+
 def header_sanity_warnings(meta: dict[str, Any]) -> list[str]:
     warnings: list[str] = []
     p = meta["print_parameters"]
@@ -239,6 +279,18 @@ def print_human_report(report: dict[str, Any]) -> None:
             for item in uv["top_samples"][:10]:
                 print(f"  - {item['type']} | camada {item['layer']} | {item['area_px']} px | {item['bbox']}")
 
+    if report.get("auto_repair"):
+        ar = report["auto_repair"]
+        print("-" * 72)
+        print("AUTO-REPARO UVTOOLS (OperationRepairLayers)")
+        print(f"  Arquivo reparado  : {ar['output_file']}")
+        after = ar.get("after_issues")
+        if after is not None:
+            print(
+                f"  Apos reparo       : {after['total_issues']} alertas "
+                f"(criticos: {after['critical_issues_count']})"
+            )
+
     if report.get("warnings"):
         print("-" * 72)
         print("ALERTAS DE CABECALHO")
@@ -264,6 +316,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--include-overhangs",
         action="store_true",
         help="Inclui detecção de overhangs no UVtoolsCmd (pode gerar mais avisos em miniaturas).",
+    )
+    parser.add_argument(
+        "--auto-repair",
+        action="store_true",
+        help=(
+            "Se houver problemas críticos, executa automaticamente 'UVtoolsCmd run OperationRepairLayers' "
+            "salvando um novo arquivo ('<nome>_reparado.<ext>') e revalida em seguida."
+        ),
+    )
+    parser.add_argument(
+        "--output",
+        type=str,
+        default=None,
+        help="Opcional: caminho de saída para --auto-repair (nunca sobrescreve o original).",
     )
     parser.add_argument("--json", action="store_true", dest="output_json", help="Emite relatório completo em JSON.")
     return parser
@@ -319,11 +385,43 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_INPUT_ERROR
 
     has_critical = uv_result["critical_issues_count"] > 0
+    auto_repair_info: dict[str, Any] | None = None
+
+    if args.auto_repair and has_critical:
+        default_out = sliced_path.with_name(f"{sliced_path.stem}_reparado{sliced_path.suffix}")
+        repair_out = Path(args.output).resolve() if args.output else default_out.resolve()
+        if repair_out == sliced_path.resolve():
+            payload = {
+                "status": "input_error",
+                "message": "Segurança: --output em --auto-repair não pode sobrescrever o arquivo original.",
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2) if args.output_json else payload["message"])
+            return EXIT_INPUT_ERROR
+        try:
+            auto_repair_info = run_uvtools_auto_repair(uvtools_exe, sliced_path, repair_out)
+            if repair_out.exists():
+                after_issues, _ = run_uvtools_print_issues(
+                    uvtools_exe,
+                    repair_out,
+                    include_overhangs=args.include_overhangs,
+                )
+                auto_repair_info["after_issues"] = after_issues
+                has_critical = after_issues["critical_issues_count"] > 0
+        except Exception as exc:
+            payload = {
+                "status": "input_error",
+                "file": str(sliced_path),
+                "message": f"Erro no auto-reparo UVtoolsCmd: {exc}",
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2) if args.output_json else payload["message"])
+            return EXIT_INPUT_ERROR
+
     exit_code = EXIT_ISSUES_FOUND if has_critical else EXIT_OK
     report = {
         "status": "issues_found" if has_critical else "ok",
         "header": header_meta,
         "uvtools": uv_result,
+        "auto_repair": auto_repair_info,
         "warnings": warnings,
         "exit_code": exit_code,
     }

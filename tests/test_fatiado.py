@@ -326,6 +326,59 @@ def test_validar_fatiado_com_mock_uvtools_aprovado(tmp_path: Path) -> None:
     assert data["uvtools"]["critical_issues_count"] == 0
 
 
+def test_validar_fatiado_auto_repair_gera_novo_arquivo_e_revalida(tmp_path: Path) -> None:
+    goo_file = build_synthetic_goo(tmp_path / "com_ilha.goo")
+    repaired_file = tmp_path / "com_ilha_reparado.goo"
+
+    # Mock de UVtoolsCmd em Python embrulhado por .cmd para simular print-issues + run OperationRepairLayers
+    mock_py = tmp_path / "mock_uvtools.py"
+    mock_py.write_text(
+        "import shutil, sys\n"
+        "args = sys.argv[1:]\n"
+        "if 'run' in args and 'OperationRepairLayers' in args:\n"
+        "    in_f = args[args.index('run') + 1]\n"
+        "    out_f = args[args.index('-o') + 1]\n"
+        "    shutil.copyfile(in_f, out_f)\n"
+        "    print('Operation 1: Repair layers: Done in 0.10s')\n"
+        "elif 'print-issues' in args:\n"
+        "    target = args[args.index('print-issues') + 1]\n"
+        "    if '_reparado' in target:\n"
+        "        print('Issues: 0')\n"
+        "    else:\n"
+        "        print('Issues: 1')\n"
+        "        print('Island, 22, 18px2, {X=10,Y=20,Width=4,Height=4}')\n",
+        encoding="utf-8",
+    )
+    mock_cmd = tmp_path / "mock_uvtools_repair.cmd"
+    mock_cmd.write_text(
+        f'@echo off\r\n"{sys.executable}" "{mock_py}" %*\r\n',
+        encoding="utf-8",
+    )
+
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "validar_fatiado.py"),
+            str(goo_file),
+            "--uvtools-path",
+            str(mock_cmd),
+            "--auto-repair",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    data = json.loads(proc.stdout)
+    assert data["status"] == "ok"
+    assert data["uvtools"]["critical_issues_count"] == 1
+    assert data["auto_repair"]["executed"] is True
+    assert Path(data["auto_repair"]["output_file"]) == repaired_file.resolve()
+    assert repaired_file.exists()
+    assert data["auto_repair"]["after_issues"]["critical_issues_count"] == 0
+
+
 def test_prep_malha_blender_fora_do_blender_retorna_codigo_3(tmp_path: Path) -> None:
     assert prep_malha_blender.extract_script_argv(["--background", "--python", "script.py", "--", "a.stl", "b.stl"]) == [
         "a.stl",

@@ -15,8 +15,11 @@ Execute no PowerShell nativo (a partir da raiz do repositório):
 # Inspeção completa (cabeçalho nativo + UVtoolsCmd para ilhas, suction cups e resin traps)
 .\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.goo"
 
+# Inspeção + auto-reparo automático de ilhas/ventosas (gera peca_reparado.goo e revalida sem sobrescrever o original)
+.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.goo" --auto-repair
+
 # Saída em JSON para automação
-.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.ctb" --json
+.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.ctb" --auto-repair --json
 ```
 
 > **Dica**: o script funciona mesmo com `python` puro do sistema (não exige `trimesh`), mas precisa do `UVtoolsCmd.exe` para detecção camada por camada.
