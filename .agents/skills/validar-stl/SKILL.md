@@ -14,7 +14,7 @@ Antes de executar, verifique ou solicite ao usuário:
 1. **Caminho completo do arquivo `.stl`** no Windows 11.
 2. **Unidade física assumida pelo arquivo** (`mm`, `cm`, `m` ou `in`). Arquivos `.stl` não armazenam metadados de unidade; na ausência de confirmação, inicie informando explicitamente `--unit mm` e confirme com o usuário se as dimensões resultantes correspondem ao esperado.
 3. **Volume útil da impressora de destino**: consulte `hardware/impressora.md` (não fixe dimensões de máquina nesta skill; passe via `--build-volume X,Y,Z` se desejar checagem automática de envelope).
-4. **Interpretador Python com `trimesh`**: consulte `hardware/ambiente-local.md`. No Windows 11, utilize `.\.venv\Scripts\python.exe` (quando existir) ou `python` / `py -3.12` (evite `python3`, que pode apontar para o alias da Microsoft Store).
+4. **Interpretador Python com `trimesh`**: consulte `hardware/ambiente-local.md` (ou crie o ambiente com `.\scripts\setup_env.ps1`). No Windows 11, utilize `.\.venv\Scripts\python.exe` (quando existir) ou `python` / `py -3.12` (evite `python3`, que pode apontar para o alias da Microsoft Store).
 
 ---
 
@@ -29,11 +29,11 @@ python scripts\validar_stl.py "C:\Caminho\Para\peca.stl"
 # Especificando unidade de entrada explicitamente (mm, cm, m, in)
 python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit cm
 
-# Comparando opcionalmente com o volume de impressão obtido de hardware/impressora.md
-python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --build-volume "<X,Y,Z>"
+# Comparando opcionalmente com o volume de impressão obtido de hardware/impressora.md + checagem de espessura mínima por raycast
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --build-volume "<X,Y,Z>" --check-thickness --min-thickness-mm 1.2
 
 # Saída estruturada em JSON (útil para automação/pipeline)
-python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --json
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --check-thickness --json
 ```
 
 ---
@@ -45,7 +45,7 @@ python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --json
 | `0` | Malha válida (watertight, sem problemas críticos detectados) | Reportar métricas (dimensões, volume em mL, alertas informativos) e liberar para fatiamento seguindo `docs/regras-resina.md`. |
 | `1` | Malha carregada, mas **com problemas geométricos críticos** | **Alertar e bloquear recomendação direta de fatiamento.** Listar cada defeito encontrado e propor reparo via skill `prep-malha-blender`. |
 | `2` | Erro de arquivo/entrada (não encontrado, extensão inválida ou falha ao ler STL) | Reportar o erro exato ao usuário e confirmar caminho/integridade do arquivo. |
-| `3` | Dependência Python ausente (`trimesh` / `numpy`) | **Não simular resultado.** Informar claramente que `trimesh` não está instalado no interpretador usado e mostrar como criar `.venv` e instalar conforme `hardware/ambiente-local.md`. |
+| `3` | Dependência Python ausente (`trimesh` / `numpy`) | **Não simular resultado.** Informar claramente que `trimesh` não está instalado no interpretador usado e orientar executar `.\scripts\setup_env.ps1`. |
 
 ---
 
@@ -72,5 +72,7 @@ Ao apresentar o relatório ao usuário, destaque sempre:
 
 ## Próximo Passo Recomendado
 
-- **Se houver falhas críticas (`código 1`)**: encaminhe o modelo para a skill `prep-malha-blender` (ou confirme com o usuário se deseja reparar no Blender).
-- **Se aprovado (`código 0`)**: prossiga para orientação, oco/drenagem (se aplicável) e suportes no fatiador conforme `docs/regras-resina.md`.
+- **Se houver falhas críticas (`código 1`)**:
+  - Para reparo pesado rápido em Python puro (buracos, malha não-watertight, fragmentos soltos): execute `.\.venv\Scripts\python.exe scripts\reparar_stl.py "<entrada.stl>" "<saida_reparada.stl>"` e revalide com `validar_stl.py`.
+  - Para ajustes de cena/escala ou reparo manual guiado: encaminhe para a skill `prep-malha-blender`.
+- **Se aprovado (`código 0`)**: opcionalmente gere 2 previews visuais com `scripts\render_preview.py` (para avaliar orientação e suportes) e prossiga para fatiamento no CHITUBOX + `validar-fatiado`.

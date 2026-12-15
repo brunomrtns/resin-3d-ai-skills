@@ -9,10 +9,10 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 ## 1. Objetivo do Repositório
 
 - Centralizar especificações verificadas do hardware e do ambiente local.
-- Padronizar a preparação, validação geométrica, calibração e diagnóstico de falhas em impressão 3D de resina.
-- Priorizar automação determinística via scripts (Python/CLI) em vez de estimativas subjetivas.
-- Manter rastreabilidade histórica de testes, falhas, ajustes e aprendizados em `logs/`.
-- Garantir arquitetura modular e independente de plataforma de IA, preparada para expansão futura (novos scripts, skills e integrações MCP).
+- Padronizar a preparação, validação geométrica, validação pós-fatiamento (`.goo`/`.ctb`), calibração rápida e diagnóstico de falhas em impressão 3D de resina.
+- Priorizar automação determinística via scripts (Python/CLI + Blender headless + UVtools) em vez de estimativas subjetivas.
+- Manter rastreabilidade histórica de testes, falhas, ajustes e aprendizados em `logs/` **com o mínimo de atrito** (extraindo parâmetros automaticamente do arquivo fatiado sempre que disponível).
+- Garantir arquitetura modular e independente de plataforma de IA, preparada para expansão futura.
 
 ---
 
@@ -20,26 +20,28 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `README.md` | Guia introdutório voltado a humanos (visão geral, hardware, como começar e status do ambiente). |
+| `README.md` | Guia introdutório voltado a humanos (visão geral, hardware, setup rápido em 1 comando e exemplos). |
 | `AGENTS.md` | Manual operacional e regras de governança voltados a agentes de IA. |
-| `.gitignore` | Regras de versionamento Git: ignora arquivos 3D pesados, fatiados, ambientes virtuais, caches, segredos e `.env`, preservando documentação, scripts, skills e logs em Markdown. |
-| `hardware/` | Inventário verificado do ambiente local Windows (`ambiente-local.md`) e especificações oficiais confirmadas do hardware de impressão e pós-processamento (`impressora.md`). |
+| `pyproject.toml` | Manifesto de dependências Python (`trimesh`, `numpy`) e configuração de testes (`pytest`). |
+| `.gitignore` | Ignora arquivos 3D pesados, fatiados, `.venv`, segredos e `hardware/ambiente-local.md` (dados específicos do PC). |
+| `.agents/skills/` | Agent Skills modulares no padrão `SKILL.md` (auto-descobertas nativamente pelo Antigravity e agentes compatíveis). |
+| `hardware/` | Especificações confirmadas do hardware (`impressora.md`) e modelo de auditoria local (`ambiente-local.example.md`; cada usuário mantém seu `ambiente-local.md` fora do Git). |
 | `docs/` | Conhecimento técnico de referência: regras de projeto/orientação/oco (`regras-resina.md`), calibração de exposição (`calibracao-resina.md`) e matriz de diagnóstico (`diagnostico-falhas.md`). |
-| `skills/` | Agent Skills modulares no padrão `SKILL.md` (com frontmatter YAML `name` e `description`), reutilizáveis por diferentes agentes. |
-| `scripts/` | Scripts determinísticos (Python/CLI) para validação, medição e automação reproduzível. |
+| `scripts/` | Scripts determinísticos (Python/PowerShell/Blender headless) para validação de STL, reparo de malha, leitura/validação de `.goo`/`.ctb` e geração automática de logs. |
+| `tests/` | Suíte `pytest` com arquivos `.stl`, `.goo` e `.ctb` sintéticos validando os scripts de ponta a ponta. |
 | `mcps/` | Documentação de avaliação, compatibilidade e plano de integração futura de servidores MCP (`README.md`). |
-| `logs/` | Histórico estruturado de impressões, testes de calibração, falhas e decisões, seguindo `logs/TEMPLATE.md`. |
+| `logs/` | Histórico estruturado de impressões, testes de calibração, falhas e decisões (`logs/TEMPLATE.md` + gerador automático via `scripts/ler_fatiado.py --gerar-log`). |
 
 ---
 
 ## 3. Regras Fundamentais
 
 1. **Precisão técnica**: nunca invente especificações, compatibilidades, versões ou resultados. Consulte `hardware/` e `docs/` ou fontes oficiais verificáveis. Quando um dado não estiver confirmado, marque explicitamente com `[VERIFICAR]`.
-2. **Script-first**: sempre que uma verificação ou cálculo puder ser feito por script determinístico (ex.: `scripts/validar_stl.py`), execute o script em vez de estimar visualmente ou subjetivamente.
-3. **Dados dinâmicos nunca fixados**: nunca codifique dentro de skills ou scripts fixos valores variáveis como IP da impressora, resina atual, lote, película instalada (ACF/PFA/FEP), temperatura ambiente, umidade ou tempos de exposição universais. Solicite ao usuário ou detecte em tempo de execução.
+2. **Script-first**: sempre que uma verificação ou cálculo puder ser feito por script determinístico (`validar_stl.py`, `prep_malha_blender.py`, `ler_fatiado.py`, `validar_fatiado.py`), execute o script em vez de estimar subjetivamente.
+3. **Dados dinâmicos nunca fixados**: nunca codifique dentro de skills ou scripts valores variáveis como IP da impressora, resina atual, lote, película instalada (ACF/PFA/FEP), temperatura ambiente, umidade ou tempos de exposição universais.
 4. **Windows 11 nativo**: todos os caminhos, comandos PowerShell e scripts devem funcionar nativamente no Windows 11. **Não utilize WSL.**
-5. **Rastreabilidade**: registre impressões relevantes, calibrações, erros, diagnósticos e mudanças de parâmetros em `logs/` seguindo `logs/TEMPLATE.md`.
-6. **Segurança e preservação**: não instale software, não altere configurações do sistema, não modifique parâmetros de impressão automaticamente e não execute comandos destrutivos sem confirmação explícita do usuário. Preserve arquivos existentes.
+5. **Rastreabilidade sem burocracia**: registre impressões relevantes, calibrações e falhas em `logs/`. Sempre que houver um arquivo `.goo` ou `.ctb`, use `scripts/ler_fatiado.py --gerar-log` para preencher os parâmetros automaticamente em vez de obrigar o usuário a digitar manualmente.
+6. **Segurança e preservação**: não instale software, não altere configurações do sistema, não modifique parâmetros de impressão automaticamente e não execute comandos destrutivos sem confirmação explícita do usuário. Preserve arquivos originais.
 7. **Execução real**: nunca declare uma ferramenta instalada, um script validado ou uma tarefa concluída sem execução e verificação efetivas. Se uma dependência faltar, reporte claramente.
 8. **Controle de versão**: nunca execute `git push --force`, nunca descarte histórico existente e não realize `commit` ou `push` para o remoto sem autorização explícita do usuário.
 
@@ -47,83 +49,75 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 
 ## 4. Como Executar Scripts no Windows 11
 
-Consulte `hardware/ambiente-local.md` antes de executar qualquer ferramenta para confirmar o estado atual de instalação.
+Consulte `hardware/ambiente-local.md` (se existir localmente; caso contrário, use `hardware/ambiente-local.example.md` como referência).
 
 ### Observação crítica sobre Python no Windows 11
 
-- Prefira `python` ou `py -3.12` (ou o executável do ambiente virtual `.venv\Scripts\python.exe`, quando criado).
-- **Evite `python3`** no Windows 11 quando o alias da Microsoft Store (`WindowsApps\python3.exe`) estiver ativo, pois ele falha sem executar o interpretador real.
+- Prefira `.\.venv\Scripts\python.exe` (criado por `.\scripts\setup_env.ps1`), `python` ou `py -3.12`.
+- **Evite `python3`** no Windows 11 quando o alias da Microsoft Store (`WindowsApps\python3.exe`) estiver ativo.
 
-### Exemplo de validação de STL
+### Scripts principais
 
 ```powershell
-# Com o ambiente virtual do projeto (recomendado após instalação de dependências)
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl"
+# 0. Setup único do ambiente Python (.venv + trimesh/pymeshfix/manifold3d/rtree) e checagem de UVtools
+.\scripts\setup_env.ps1
 
-# Informando unidade explicitamente (mm, cm, m, in)
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit cm
+# 1a. Reparo pesado rápido em Python (PyMeshFix + manifold3d, sem abrir Blender)
+.\.venv\Scripts\python.exe scripts\reparar_stl.py "C:\Modelos\peca.stl" "C:\Modelos\peca_reparada.stl"
 
-# Saída estruturada em JSON para consumo por agentes/automação
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --json
+# 1b. Preparo/reparo conservador no Blender (headless) + preview visual em 2 ângulos
+blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.stl" "C:\Modelos\peca_preparada.stl" --repair
+blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews"
+
+# 2. Validação geométrica pré-fatiamento (.stl) + espessura mínima (raycast)
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca_preparada.stl" --build-volume 218.88,122.88,260 --check-thickness
+
+# 3. Validação pós-fatiamento (.goo / .ctb) via cabeçalho + UVtoolsCmd
+.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.goo"
+
+# 4. Leitura do fatiado + geração automática de log preenchido em logs/
+.\.venv\Scripts\python.exe scripts\ler_fatiado.py "C:\Fatiados\peca.goo" --gerar-log --resina "Elegoo Standard Cinza" --resultado "Sucesso"
 ```
 
-Se `trimesh` não estiver instalado no interpretador utilizado, o script retornará código de saída `3` e instruirá a instalação. Nunca simule a saída do script.
+Se uma dependência faltar (`trimesh`, `bpy` ou `UVtoolsCmd`), os scripts retornam código de saída `3` e instruem exatamente como resolver. Nunca simule a saída de um script.
 
 ---
 
 ## 5. Como Utilizar as Agent Skills
 
-Cada subpasta em `skills/<nome-da-skill>/` contém um arquivo `SKILL.md` autocontido. Antes de executar uma tarefa coberta por uma skill, leia o `SKILL.md` correspondente na íntegra.
+Cada subpasta em `.agents/skills/<nome-da-skill>/` contém um arquivo `SKILL.md` autocontido, descoberto nativamente pelo Antigravity e agentes compatíveis.
 
 | Skill | Arquivo | Quando usar |
 | --- | --- | --- |
-| `prep-malha-blender` | `skills/prep-malha-blender/SKILL.md` | Importação, escala, inspeção/reparo de malha, preparo de peças ocas e criação de furos de drenagem no Blender. |
-| `validar-stl` | `skills/validar-stl/SKILL.md` | Validação geométrica determinística de arquivos `.stl` via `scripts/validar_stl.py` antes do fatiamento. |
-| `diagnostico-e-log` | `skills/diagnostico-e-log/SKILL.md` | Coleta de sintomas de falha, consulta técnica, proposta de ajustes (com confirmação) e registro em `logs/`. |
+| `prep-malha-blender` | `.agents/skills/prep-malha-blender/SKILL.md` | Importação, escala e reparo conservador de malha via `scripts/prep_malha_blender.py` (com recomendação de ocar/furar no CHITUBOX para peças orgânicas). |
+| `validar-stl` | `.agents/skills/validar-stl/SKILL.md` | Validação geométrica determinística de arquivos `.stl` via `scripts/validar_stl.py` antes do fatiamento. |
+| `validar-fatiado` | `.agents/skills/validar-fatiado/SKILL.md` | Inspeção pós-fatiamento de `.goo`/`.ctb` (cabeçalho + ilhas, *suction cups* e *resin traps* via `UVtoolsCmd`). |
+| `calibracao-por-foto` | `.agents/skills/calibracao-por-foto/SKILL.md` | Fluxo rápido para iniciantes calibrarem exposição de resina via foto do celular (XP2 / Cones of Calibration) com 1 ajuste concreto por rodada. |
+| `diagnostico-e-log` | `.agents/skills/diagnostico-e-log/SKILL.md` | Investigação de falhas, extração automática de parâmetros do `.goo`/`.ctb`, proposta de ajustes confirmados e registro em `logs/`. |
 
 Fluxo recomendado de ponta a ponta:
 
 1. Preparar/reparar modelo (`prep-malha-blender`) → exportar `.stl`.
-2. Validar malha (`validar-stl` via `scripts/validar_stl.py`) → aprovar ou retornar para correção.
-3. Fatiar no fatiador instalado (consulte `hardware/ambiente-local.md` e `hardware/impressora.md`), aplicando regras de `docs/regras-resina.md` e parâmetros calibrados conforme `docs/calibracao-resina.md`.
-4. Após impressão ou teste, registrar resultado e eventual diagnóstico (`diagnostico-e-log` + `logs/TEMPLATE.md`).
+2. Validar malha (`validar-stl`) → aprovar ou retornar para correção.
+3. Fatiar no CHITUBOX (aplicando orientação, oco/furos e suportes conforme `docs/regras-resina.md`).
+4. **Validar fatiado (`validar-fatiado`)** → detectar ilhas, *suction cups* e *resin traps* no `.goo`/`.ctb` antes de imprimir.
+5. Após imprimir ou calibrar, registrar resultado com atrito mínimo (`calibracao-por-foto` / `diagnostico-e-log` + `scripts/ler_fatiado.py --gerar-log`).
 
 ---
 
 ## 6. Como Consultar a Documentação
 
-- **Capacidades/limites da máquina ou formatos fatiados**: consulte `hardware/impressora.md`.
-- **Ferramentas, versões e caminhos neste PC**: consulte `hardware/ambiente-local.md`.
-- **Orientação, oco, espessura de parede, suction cups e drenagem**: consulte `docs/regras-resina.md`.
-- **Calibração de resina nova ou ajuste de exposição**: consulte `docs/calibracao-resina.md`.
-- **Investigação de defeitos de impressão**: consulte `docs/diagnostico-falhas.md`.
-- **Integrações MCP futuras**: consulte `mcps/README.md`.
+- **Capacidades/limites da máquina ou formatos fatiados**: `hardware/impressora.md`.
+- **Ferramentas, versões e caminhos locais**: `hardware/ambiente-local.md` (local, não versionado; modelo em `hardware/ambiente-local.example.md`).
+- **Orientação, oco, espessura de parede, suction cups e drenagem**: `docs/regras-resina.md`.
+- **Calibração de resina nova ou ajuste de exposição**: `docs/calibracao-resina.md`.
+- **Investigação de defeitos de impressão**: `docs/diagnostico-falhas.md`.
+- **Integrações MCP futuras**: `mcps/README.md`.
 
 ---
 
-## 7. Como Registrar Resultados e Logs
+## 7. Como Expandir o Repositório no Futuro
 
-- Crie um novo arquivo em `logs/` copiando a estrutura de `logs/TEMPLATE.md`.
-- Convenção recomendada de nome: `logs/AAAA-MM-DD_<slug-da-peca-ou-teste>.md` (ex.: `logs/2026-12-14_calibracao-resina-cinza-xp2.md`).
-- Preencha todos os dados dinâmicos coletados (resina, lote, temperatura ambiente, película, perfil e parâmetros). Se algum dado não tiver sido medido ou informado, registre explicitamente como `[VERIFICAR]` ou `Não informado`.
-- Consulte logs anteriores antes de sugerir novos testes com a mesma resina ou geometria semelhante.
-
----
-
-## 8. Como Lidar com Informações Desconhecidas
-
-- Nunca preencha lacunas com suposições apresentadas como fatos.
-- Sinalize explicitamente o item pendente com `[VERIFICAR]` e informe o que precisa ser medido, inspecionado ou confirmado pelo usuário.
-- Ao lidar com arquivos `.stl`, lembre-se de que o formato não carrega unidade física: confirme sempre a unidade esperada (geralmente `mm`) quando as dimensões resultantes parecerem atípicas.
-
----
-
-## 9. Como Expandir o Repositório no Futuro
-
-Para adicionar novos recursos sem quebrar a arquitetura existente:
-
-- **Novo script determinístico**: adicione em `scripts/<acao_snake_case>.py`, com interface CLI clara (`argparse`), tratamento explícito de dependências, códigos de saída padronizados e suporte nativo a Windows 11. Documente dependências e uso no próprio script e em `AGENTS.md`.
-- **Nova Agent Skill**: crie `skills/<nome-kebab-case>/SKILL.md` com frontmatter YAML (`name`, `description`), mantendo independência de dados dinâmicos e priorizando chamadas aos scripts de `scripts/`.
+- **Novo script determinístico**: adicione em `scripts/<acao_snake_case>.py`, com CLI `argparse`, códigos de saída padronizados, suporte nativo a Windows 11 e testes em `tests/`.
+- **Nova Agent Skill**: crie `.agents/skills/<nome-kebab-case>/SKILL.md` com frontmatter YAML (`name`, `description`), mantendo independência de dados dinâmicos e priorizando scripts de `scripts/`.
 - **Novo documento técnico**: adicione em `docs/<tema-kebab-case>.md` e referencie-o neste `AGENTS.md`.
-- **Novo hardware ou atualização de ambiente**: atualize `hardware/ambiente-local.md` (após auditoria real) ou adicione arquivos específicos em `hardware/`.
-- **Nova integração MCP**: documente requisitos, compatibilidade com Windows 11 e limitações em `mcps/README.md` antes de qualquer instalação.

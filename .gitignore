@@ -32,6 +32,9 @@ _pycache_/
 # Dependências Node.js
 node_modules/
 
+# Dados específicos da máquina local (não expor caminhos/usuários do PC em repo público)
+hardware/ambiente-local.md
+
 # Segredos, credenciais, chaves privadas, certificados e arquivos locais
 .env
 .env.*
@@ -54,9 +57,12 @@ Desktop.ini
 
 # Preservar documentação, scripts, skills, mcps e logs em Markdown
 !docs/**/*.md
-!hardware/**/*.md
-!skills/**/*.md
+!hardware/impressora.md
+!hardware/ambiente-local.example.md
+!.agents/skills/**/*.md
 !mcps/**/*.md
 !logs/**/*.md
 !scripts/**/*.py
+!scripts/**/*.ps1
+!tests/**/*.py
 !AGENTS.md

@@ -1,50 +1,50 @@
 # Registro de Impressão / Calibração
 
-> **Como usar este modelo**: copie este arquivo para `logs/AAAA-MM-DD_<slug-da-peca>.md` (ex.: `logs/2026-12-14_calibracao-xp2-cinza.md`). Preencha os campos reais observados; use `[VERIFICAR]` ou `Não informado` quando algum dado não tiver sido medido. Nunca invente valores.
+> **Atalho recomendado (zero digitação manual)**: se você tiver o arquivo `.goo` ou `.ctb`, gere este log já preenchido automaticamente rodando:
+> ```powershell
+> .\.venv\Scripts\python.exe scripts\ler_fatiado.py "C:\Fatiados\peca.goo" --gerar-log --resina "Marca/Cor" --resultado "Sucesso"
+> ```
+>
+> Se preencher manualmente, copie para `logs/AAAA-MM-DD_<slug>.md`. Use **Modo Rápido** (Seção 1) para o dia a dia e preencha a Seção 3 apenas quando houver falha.
 
 ---
 
-## 1. Metadados Gerais
+## 1. Modo Rápido (Essencial)
 
 | Campo | Valor |
 | --- | --- |
 | **Data** | `AAAA-MM-DD` |
-| **Impressora** | `Elegoo Saturn 3 Ultra 12K` |
 | **Peça / Teste** | `[Nome da peça ou teste de calibração]` |
-| **Arquivo STL / Fatiado** | `[nome_arquivo.stl / nome_arquivo.goo ou .ctb]` |
-| **Resultado da validação STL** | `[Aprovado / Alertas / Não executado]` |
-| **Dimensões (X × Y × Z mm) / Volume (mL)** | `[X × Y × Z mm | V mL]` |
+| **Arquivo fatiado (`.goo` / `.ctb`)** | `[nome_arquivo.goo]` |
 | **Resina utilizada** | `[Marca / Modelo / Cor]` |
-| **Lote da resina** | `[Código do lote ou Não informado]` |
-| **Temperatura ambiente (°C)** | `[XX °C (e temperatura da resina, se medida)]` |
-| **Película utilizada** | `[ACF / PFA (nFEP) / FEP — estado/uso aproximado]` |
-| **Perfil de impressão** | `[Fatiador + versão + nome do perfil + formato .goo/.ctb]` |
+| **Exposição normal / base / camada** | `[ex.: 2.5 s / 28 s / 0.05 mm]` |
+| **Temperatura ambiente / Película** | `[ex.: 24 °C / ACF]` *(ou `Não informado`)* |
 | **Resultado geral** | `[Sucesso / Sucesso Parcial / Falha]` |
+
+**Resumo em 1–2 linhas (ou o que mudou para a próxima)**:
+- `[Ex.: Saiu perfeita; ou faltaram 2 pinos no XP2 -> subir exposição +0.2 s]`
 
 ---
 
-## 2. Parâmetros Relevantes de Fatiamento
+## 2. Parâmetros Detalhados do Fatiador *(preenchido automaticamente por `scripts/ler_fatiado.py --gerar-log`)*
 
 | Parâmetro | Valor |
 | --- | --- |
-| **Altura de camada (mm)** | `[ex.: 0.05]` |
-| **Camadas base (Bottom Layers)** | `[qtd]` |
-| **Exposição base (s)** | `[tempo]` |
-| **Camadas de transição** | `[qtd / tipo]` |
-| **Exposição normal (s)** | `[tempo]` |
-| **Lift Distance (mm)** | `[estágio 1 + estágio 2]` |
-| **Lift Speed (mm/min)** | `[estágio 1 / estágio 2]` |
-| **Retract Speed (mm/min)** | `[estágio 1 / estágio 2]` |
-| **Tempo de repouso / Wait Before Print (s)** | `[tempo]` |
-| **Anti-Aliasing / Grey Level / Blur** | `[configuração]` |
+| **Impressora** | `Elegoo Saturn 3 Ultra 12K` |
+| **Fatiador / Perfil** | `[Fatiador + versão + perfil]` |
+| **Camadas base / Transição** | `[qtd base / qtd transição]` |
+| **Lift Distance / Lift Speed** | `[mm / mm/min]` |
+| **Retract Speed** | `[mm/min]` |
+| **Wait Before Cure / Light-off** | `[tempo s]` |
+| **Anti-Aliasing / Grey / Blur** | `[configuração]` |
+| **Volume / Tempo estimado** | `[mL / duração]` |
 | **Peça oca / Espessura / Furos** | `[Maciça ou Oca: X mm, furos Y mm]` |
-| **Lavagem e Pós-cura (Mercury Plus V3.0)** | `[solvente, tempo de lavagem, tempo de cura]` |
+| **Lavagem e Pós-cura (Mercury Plus V3.0)** | `[solvente, tempo lavagem, tempo cura]` |
 
 ---
 
-## 3. Problemas Identificados
+## 3. Diagnóstico *(preencher apenas se houve falha)*
 
-- [ ] Nenhum problema identificado
 - [ ] Falha de adesão à plataforma
 - [ ] Delaminação
 - [ ] Suportes rompidos
@@ -55,29 +55,6 @@
 - [ ] Falha de drenagem / efeito ventosa em peça oca
 - [ ] Outro: `[descrever objetivamente]`
 
-**Observações visuais e medições**:
-- `[Descreva onde o defeito ocorreu, lado da mesa, altura aproximada, aspecto das bordas/furos/suportes, medidas com paquímetro se houver.]`
-
----
-
-## 4. Diagnóstico
-
-- **Referência consultada**: `docs/diagnostico-falhas.md` / `docs/regras-resina.md` / `docs/calibracao-resina.md`
-- **Hipótese principal**: `[Causa mais provável baseada nas evidências]`
-- **Hipóteses secundárias**: `[Outras causas a descartar]`
-- **Verificações realizadas**: `[O que foi checado na máquina, tanque, fatiado ou malha]`
-
----
-
-## 5. Ajustes Realizados (Confirmados pelo Usuário)
-
-> Registre exatamente o que foi alterado para a próxima tentativa (preferencialmente 1 variável principal por rodada).
-
-- `[Parâmetro ou ação anterior -> novo valor/ação]`
-- `[Confirmado pelo usuário em AAAA-MM-DD]`
-
----
-
-## 6. Aprendizados para Futuras Impressões
-
-- `[Lição objetiva para reaproveitar com esta resina, geometria ou condição de temperatura/película]`
+- **Hipótese principal**: `[Causa mais provável baseada em docs/diagnostico-falhas.md]`
+- **Ajuste confirmado pelo usuário (1 variável por rodada)**: `[antes -> depois]`
+- **Aprendizado**: `[Lição rápida para futuras impressões com esta resina]`
