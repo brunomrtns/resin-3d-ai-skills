@@ -7,6 +7,8 @@ description: Fluxo de atrito mínimo para resina nova ou ajuste de exposição �
 
 Objetivo: **poupar o humano de trabalho manual repetitivo**. Nunca mande o usuário fazer 4–5 rodadas manuais se um perfil pronto ou um teste único de 10 minutos resolver o problema.
 
+> **Auto-atualização**: antes de começar, rode `.\scripts\sync_repo.ps1`. Ao validar um perfil novo de resina, registre e abra PR seguindo `.agents/skills/evolucao-continua/SKILL.md`.
+
 ---
 
 ## Regra 1 — Resina nova comum? Comece pelo perfil pronto (zero calibração)

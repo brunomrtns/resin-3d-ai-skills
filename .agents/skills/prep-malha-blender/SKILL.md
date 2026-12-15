@@ -7,6 +7,8 @@ description: Fluxo determinístico no Blender (Windows 11) via scripts/prep_malh
 
 Esta skill prepara e repara modelos 3D no Blender antes do fatiamento em resina (MSLA), priorizando execução **script-first** com `scripts/prep_malha_blender.py` e seguindo as regras de `AGENTS.md` e `docs/regras-resina.md`.
 
+> **Auto-atualização**: antes de começar, rode `.\scripts\sync_repo.ps1`. Se descobrir melhoria reutilizável durante a sessão, siga `.agents/skills/evolucao-continua/SKILL.md`.
+
 ## Pré-requisitos e Dados Dinâmicos
 
 Antes de iniciar, confirme com o usuário:

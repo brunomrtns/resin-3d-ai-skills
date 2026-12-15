@@ -74,6 +74,7 @@ Na raiz do repositório, abra o PowerShell e execute:
 | `validar-fatiado` | [`.agents/skills/validar-fatiado/SKILL.md`](.agents/skills/validar-fatiado/SKILL.md) | *"Confira `C:\Fatiados\peca.goo` no UVtools pra ver se tem ilha ou suction cup antes de imprimir."* |
 | `calibracao-por-foto` | [`.agents/skills/calibracao-por-foto/SKILL.md`](.agents/skills/calibracao-por-foto/SKILL.md) | *"Imprimi o XP2 em 2.5s (foto anexa) — o que ajusto na exposição?"* |
 | `diagnostico-e-log` | [`.agents/skills/diagnostico-e-log/SKILL.md`](.agents/skills/diagnostico-e-log/SKILL.md) | *"A peça soltou dos suportes usando `C:\Fatiados\peca.goo`; investigue e gere o log."* |
+| `evolucao-continua` | [`.agents/skills/evolucao-continua/SKILL.md`](.agents/skills/evolucao-continua/SKILL.md) | *(Automática)* Mantém o repositório sincronizado (`sync_repo.ps1`) e abre PR quando descobre melhorias ou soluções novas. |
 
 ---
 
@@ -81,6 +82,7 @@ Na raiz do repositório, abra o PowerShell e execute:
 
 | Script | Função | Dependências | Códigos de saída |
 | --- | --- | --- | --- |
+| [`scripts/sync_repo.ps1`](scripts/sync_repo.ps1) | Atualiza automaticamente `main` via `--ff-only` (quando limpa) e mantém `.venv` sincronizado no início das sessões. | PowerShell + Git | `0` OK |
 | [`scripts/setup_env.ps1`](scripts/setup_env.ps1) | Cria `.venv`, instala `trimesh`, `numpy`, `pymeshfix`, `manifold3d`, `rtree` e checa/instala `UVtoolsCmd`. | PowerShell + `uv` ou Python 3.12+ | `0` OK |
 | [`scripts/validar_stl.py`](scripts/validar_stl.py) | Valida integridade de `.stl` (`watertight`, bordas, `non-manifold`, normais, corpos, dimensões, volume em mL, envelope e espessura mínima opcional via `--check-thickness`). | Python 3.12+, `trimesh`, `numpy` (`rtree` p/ espessura) | `0` OK · `1` problemas críticos · `2` erro de arquivo · `3` dep. ausente |
 | [`scripts/reparar_stl.py`](scripts/reparar_stl.py) | Reparo pesado em Python (`PyMeshFix` + `manifold3d`) preservando sub-partes, removendo ruído solto, com escala e oco/dreno opcional em peças geométricas leves. | Python 3.12+, `trimesh`, `pymeshfix`, `manifold3d` | `0` watertight · `1` não-watertight · `2` erro entrada · `3` dep. ausente |
