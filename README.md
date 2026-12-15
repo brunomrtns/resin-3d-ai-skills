@@ -4,7 +4,8 @@ Repositório local e versionado de conhecimento técnico, documentação operaci
 
 O projeto é **agnóstico de ferramenta de IA**: funciona nativamente no Antigravity, Codex, Claude Code, Cursor ou qualquer agente compatível com `AGENTS.md` e `.agents/skills/<nome>/SKILL.md`.
 
-> **Para humanos**: comece por este `README.md`.
+> **Começando agora / uso no dia a dia**: leia o [**Guia do Dia a Dia (passo a passo sem jargão)**](docs/guia-dia-a-dia.md) — explica do zero toda a esteira (do `.stl` até lavar/curar), o que o Antigravity faz sozinho e frases prontas para copiar e colar.
+> **Para humanos**: visão técnica geral neste `README.md`.
 > **Para agentes de IA**: siga o contrato operacional em [`AGENTS.md`](AGENTS.md).
 
 ---

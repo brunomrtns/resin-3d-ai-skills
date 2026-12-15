@@ -107,6 +107,7 @@ Fluxo recomendado de ponta a ponta:
 
 ## 6. Como Consultar a Documentação
 
+- **Guia prático do dia a dia (fluxo para iniciantes)**: `docs/guia-dia-a-dia.md`.
 - **Capacidades/limites da máquina ou formatos fatiados**: `hardware/impressora.md`.
 - **Ferramentas, versões e caminhos locais**: `hardware/ambiente-local.md` (local, não versionado; modelo em `hardware/ambiente-local.example.md`).
 - **Orientação, oco, espessura de parede, suction cups e drenagem**: `docs/regras-resina.md`.
