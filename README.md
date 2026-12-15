@@ -87,7 +87,7 @@ Na raiz do repositório, abra o PowerShell e execute:
 | [`scripts/prep_malha_blender.py`](scripts/prep_malha_blender.py) | Script Blender headless para importar, ajustar unidade/altura, aplicar escalas, fazer reparo topológico conservador e exportar STL binário sem sobrescrever o original. | Blender 4.2+ (`bpy`) | `0` OK · `1` arestas restantes · `2` erro entrada · `3` fora do Blender |
 | [`scripts/render_preview.py`](scripts/render_preview.py) | Gera 2 PNGs padronizados (3/4 frontal e 3/4 traseiro, Cycles CPU) de qualquer STL/OBJ para o usuário ou o agente inspecionar visualmente orientação e suportes. | Blender 4.2+ (`bpy`) | `0` OK · `2` erro entrada · `3` fora do Blender |
 | [`scripts/ler_fatiado.py`](scripts/ler_fatiado.py) | Lê cabeçalhos binários de **`.goo` (V3.0)** e **`.ctb` (v2–v5)** sem dependências externas e gera logs preenchidos automaticamente (`--gerar-log`). | Python 3.12+ (stdlib) | `0` OK · `2` erro de arquivo/formato |
-| [`scripts/validar_fatiado.py`](scripts/validar_fatiado.py) | Combina leitura de cabeçalho `.goo`/`.ctb` com detecção camada por camada via **`UVtoolsCmd`** (ilhas, *suction cups*, *resin traps*, camadas vazias). | Python 3.12+ + `UVtoolsCmd` | `0` OK · `1` problemas críticos · `2` erro entrada · `3` UVtools ausente |
+| [`scripts/validar_fatiado.py`](scripts/validar_fatiado.py) | Valida `.goo`/`.ctb` via **`UVtoolsCmd`** (ilhas, *suction cups*, *resin traps*) com `--auto-repair` opcional (`OperationRepairLayers`). | Python 3.12+ + `UVtoolsCmd` | `0` OK · `1` problemas críticos · `2` erro entrada · `3` UVtools ausente |
 
 ### Exemplos rápidos (PowerShell)
 
