@@ -1,0 +1,18 @@
+[project]
+name = "resin-3d-ai-skills"
+version = "0.2.0"
+description = "Automação determinística e Agent Skills para impressão 3D em resina (MSLA) no Windows 11."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "trimesh>=4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

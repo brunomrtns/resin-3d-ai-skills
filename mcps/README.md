@@ -59,12 +59,10 @@
 ### 2.1 Blender MCP (`ahujasid/blender-mcp` / PyPI `mcp-for-blender`)
 
 - **URL verificada**: https://github.com/ahujasid/blender-mcp
-- **Por que priorizar**: Alinha-se diretamente ao fluxo de reparo de malhas, escala, oco e furos de drenagem (`skills/prep-malha-blender/SKILL.md`).
+- **Por que priorizar**: Alinha-se diretamente ao fluxo de reparo de malhas e escala (`.agents/skills/prep-malha-blender/SKILL.md` e `scripts/prep_malha_blender.py`).
 - **Requisitos confirmados**:
-  - Blender `3.0+` → **OK** (`Blender 4.2.16 LTS` instalado).
-  - Python `3.10+` → **OK** (`Python 3.12.10` instalado).
-  - `uv` / `uvx` → **OK** (`uv 0.13.9` instalado).
-- **Observação sobre o ambiente atual**: na auditoria (`hardware/ambiente-local.md`), já foram encontrados arquivos `blender_mcp.py` e `startup\enable_mcp.py` em `%APPDATA%\Blender Foundation\Blender\4.2\scripts\`. Antes de rodar qualquer setup novo (ex.: `uvx mcp-for-blender setup`), audite a origem e versão desses scripts locais para evitar conflitos `[VERIFICAR]`.
+  - Blender `3.0+` (ex.: Blender `4.2 LTS`), Python `3.10+` e `uv` / `uvx`.
+- **Observação sobre o ambiente local**: confira em `hardware/ambiente-local.md` (não versionado) se já existem scripts locais `blender_mcp.py` em `%APPDATA%\Blender Foundation\Blender\4.2\scripts\` antes de rodar `uvx mcp-for-blender setup` `[VERIFICAR]`.
 
 ### 2.2 Validação Determinística de Malhas e Fatiados (MCP Local Próprio em Python + `trimesh` + `UVtools`)
 

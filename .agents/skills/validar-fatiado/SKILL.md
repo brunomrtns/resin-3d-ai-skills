@@ -1,0 +1,50 @@
+---
+name: validar-fatiado
+description: Fluxo script-first para inspecionar arquivos fatiados (.goo e .ctb) antes de mandar para a impressora de resina, lendo automaticamente parâmetros do cabeçalho e detectando ilhas sem suporte, suction cups e resin traps via UVtoolsCmd (scripts/validar_fatiado.py e scripts/ler_fatiado.py).
+---
+
+# Skill: Validação Pós-Fatiamento (`.goo` / `.ctb`) (`validar-fatiado`)
+
+Em impressão 3D de resina (MSLA), validar apenas o STL encontra erros de malha, mas **a maioria das falhas reais** (ilhas sem suporte, *suction cups*, *resin traps*) só aparece **depois do fatiamento**. Esta skill executa verificação determinística no arquivo `.goo` ou `.ctb` antes de colocá-lo na impressora.
+
+## Etapa 1 — Executar Validação Pós-Fatiamento
+
+Execute no PowerShell nativo (a partir da raiz do repositório):
+
+```powershell
+# Inspeção completa (cabeçalho nativo + UVtoolsCmd para ilhas, suction cups e resin traps)
+.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.goo"
+
+# Saída em JSON para automação
+.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.ctb" --json
+```
+
+> **Dica**: o script funciona mesmo com `python` puro do sistema (não exige `trimesh`), mas precisa do `UVtoolsCmd.exe` para detecção camada por camada.
+
+### Interpretação dos códigos de saída
+
+| Código | Significado | Ação do Agente |
+| --- | --- | --- |
+| `0` | Fatiado aprovado (zero problemas críticos no UVtools) | Mostrar resumo (tempo estimado, volume de resina em mL, exposição normal/base) e liberar para impressão. |
+| `1` | **Problemas críticos encontrados** (ilhas, *suction cups*, *resin traps*, camadas vazias ou altura excedida) | **Alertar antes de imprimir.** Listar quantidade por categoria e camadas afetadas; explicar o que corrigir no CHITUBOX ou no UVtools (conforme `docs/regras-resina.md`). |
+| `2` | Erro de arquivo/formato | Confirmar caminho e integridade do `.goo`/`.ctb`. |
+| `3` | `UVtoolsCmd` não instalado | Apresentar os parâmetros extraídos do cabeçalho (que já funcionam sem UVtools) e oferecer a instalação via `.\scripts\setup_env.ps1 -InstallUVtools` (somente com confirmação do usuário). |
+
+---
+
+## Etapa 2 — Gerar Log Automático (Zero Burocracia)
+
+Se o usuário for imprimir o arquivo (ou acabou de imprimir), gere o log automaticamente a partir do cabeçalho binário sem fazê-lo digitar parâmetros do fatiador manualmente:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\ler_fatiado.py "C:\Fatiados\peca.goo" --gerar-log --resina "Marca/Cor informada" --resultado "Em andamento"
+```
+
+---
+
+## O que destacar para iniciantes
+
+- **Ilhas (`Island`)**: qualquer pixel curado no ar sem suporte vai ficar colado na película (ACF/PFA/FEP) e pode riscar ou quebrar o LCD na próxima descida. Corrigir adicionando suporte no CHITUBOX ou usando detecção/reparo de ilhas no UVtools.
+- **Efeito ventosa (`SuctionCup`)**: indica cavidade fechada sem respiro voltado para a mesa. Abrir furo de respiro próximo ao início da cavidade (ver `docs/regras-resina.md`).
+- **Bolsão de resina (`ResinTrap`)**: cavidade interna que retém resina líquida — causa rachaduras dias/semanas depois.
+- **Tempo de repouso (`Wait Before Cure` = 0 s)**: avisar se estiver zerado em peças grandes ou resinas viscosas.

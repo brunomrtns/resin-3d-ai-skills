@@ -1,11 +1,11 @@
 # Resin 3D AI Skills — Repositório-Cérebro para Impressão 3D em Resina
 
-Repositório local e versionado de conhecimento técnico, documentação operacional, **Agent Skills** reutilizáveis, scripts determinísticos e histórico de logs para organizar e automatizar fluxos de impressão 3D em resina (MSLA) no **Windows 11 nativo**.
+Repositório local e versionado de conhecimento técnico, documentação operacional, **Agent Skills** (auto-descobertas em `.agents/skills/`), scripts determinísticos e histórico de logs para automatizar fluxos de impressão 3D em resina (MSLA) no **Windows 11 nativo**.
 
-O projeto é **agnóstico de ferramenta de IA**: foi estruturado para funcionar com Antigravity, Claude, Devin, Codex, Cursor ou qualquer outro agente compatível com instruções em Markdown (`AGENTS.md`) e o padrão `SKILL.md`, sem depender de contexto externo.
+O projeto é **agnóstico de ferramenta de IA**: funciona nativamente no Antigravity, Codex, Claude Code, Cursor ou qualquer agente compatível com `AGENTS.md` e `.agents/skills/<nome>/SKILL.md`.
 
 > **Para humanos**: comece por este `README.md`.
-> **Para agentes de IA**: siga o contrato operacional e as regras em [`AGENTS.md`](AGENTS.md).
+> **Para agentes de IA**: siga o contrato operacional em [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -20,40 +20,59 @@ Resumo consolidado de [`hardware/impressora.md`](hardware/impressora.md):
 
 ---
 
+## Setup Rápido (Windows 11 — 1 comando)
+
+Na raiz do repositório, abra o PowerShell e execute:
+
+```powershell
+# Cria .venv, instala trimesh + numpy e verifica se UVtoolsCmd está instalado
+.\scripts\setup_env.ps1
+
+# Opcional: também instala o UVtools via winget (recomendado para checar ilhas e suction cups em .goo/.ctb)
+.\scripts\setup_env.ps1 -InstallUVtools
+```
+
+> **Privacidade do ambiente local**: copie [`hardware/ambiente-local.example.md`](hardware/ambiente-local.example.md) para `hardware/ambiente-local.md` (já listado no `.gitignore`) para registrar caminhos e versões do seu PC sem expor dados locais no GitHub.
+
+---
+
 ## Estrutura do Repositório
 
 ```text
 .
-├── README.md                              # Visão geral do projeto e guia rápido para humanos (este arquivo)
-├── AGENTS.md                              # Manual operacional, regras e protocolo para agentes de IA
-├── .gitignore                             # Bloqueia arquivos 3D pesados (.stl/.goo/.ctb/.blend), .venv e segredos
-├── hardware/                              # Especificações do hardware (impressora.md) e auditoria do PC (ambiente-local.md)
-├── docs/                                  # Base técnica: regras de projeto, calibração de resina e diagnóstico de falhas
-├── skills/                                # Agent Skills reutilizáveis no padrão SKILL.md (Blender, STL e diagnóstico/log)
-├── scripts/                               # Scripts determinísticos em Python/CLI para Windows 11 nativo
-├── mcps/                                  # Avaliação técnica e roadmap de integrações MCP futuras (sem instalação automática)
-└── logs/                                  # Template e registros históricos de impressões, calibrações e falhas
+├── README.md                              # Visão geral e guia rápido (este arquivo)
+├── AGENTS.md                              # Manual operacional e regras para agentes de IA
+├── pyproject.toml                         # Dependências Python (trimesh, numpy) e config pytest
+├── .gitignore                             # Ignora arquivos 3D pesados, .venv, segredos e hardware/ambiente-local.md
+├── .agents/
+│   └── skills/                            # Agent Skills auto-descobertas (SKILL.md)
+│       ├── prep-malha-blender/
+│       ├── validar-stl/
+│       ├── validar-fatiado/
+│       ├── calibracao-por-foto/
+│       └── diagnostico-e-log/
+├── hardware/                              # Especificações do hardware (impressora.md) e modelo local (ambiente-local.example.md)
+├── docs/                                  # Base técnica: regras de resina, calibração e diagnóstico de falhas
+├── scripts/                               # Automação determinística (STL, Blender headless, .goo/.ctb, UVtools, setup)
+├── tests/                                 # Testes automatizados pytest (STL, .goo, .ctb, UVtools mock)
+├── mcps/                                  # Avaliação técnica e roadmap de integrações MCP futuras
+└── logs/                                  # Template rápido e registros históricos de impressões/calibrações
 ```
-
-### Acesso rápido à documentação
-
-- **Hardware e ambiente**: [`hardware/impressora.md`](hardware/impressora.md) · [`hardware/ambiente-local.md`](hardware/ambiente-local.md)
-- **Conhecimento técnico**: [`docs/regras-resina.md`](docs/regras-resina.md) · [`docs/calibracao-resina.md`](docs/calibracao-resina.md) · [`docs/diagnostico-falhas.md`](docs/diagnostico-falhas.md)
-- **Integrações futuras e logs**: [`mcps/README.md`](mcps/README.md) · [`logs/TEMPLATE.md`](logs/TEMPLATE.md)
 
 ---
 
 ## Como Usar com Agentes de IA
 
-1. **Abra a pasta raiz do repositório** como workspace no seu agente (Antigravity, Claude Code, Devin, Cursor, Codex, etc.).
-2. O agente deve ler [`AGENTS.md`](AGENTS.md) para absorver regras de precisão (`[VERIFICAR]`), prioridade *script-first*, proibição de fixar dados dinâmicos (IP, resina, película, temperatura) e uso nativo de PowerShell no Windows 11.
-3. **Acione as skills disponíveis** diretamente em linguagem natural:
+1. **Abra a pasta raiz do repositório** como workspace no Antigravity (ou outro agente compatível).
+2. As skills em `.agents/skills/` são **descobertas automaticamente**. Peça em linguagem natural:
 
 | Skill | Arquivo | Exemplo de pedido ao agente |
 | --- | --- | --- |
-| `prep-malha-blender` | [`skills/prep-malha-blender/SKILL.md`](skills/prep-malha-blender/SKILL.md) | *"Use a skill `prep-malha-blender` para conferir escala, reparar non-manifold, ocar com parede de 2 mm e criar furos de drenagem neste modelo."* |
-| `validar-stl` | [`skills/validar-stl/SKILL.md`](skills/validar-stl/SKILL.md) | *"Use a skill `validar-stl` para validar `C:\Modelos\peca.stl` antes de fatiar."* |
-| `diagnostico-e-log` | [`skills/diagnostico-e-log/SKILL.md`](skills/diagnostico-e-log/SKILL.md) | *"Use a skill `diagnostico-e-log` para investigar esta delaminação e registrar o resultado em `logs/`."* |
+| `prep-malha-blender` | [`.agents/skills/prep-malha-blender/SKILL.md`](.agents/skills/prep-malha-blender/SKILL.md) | *"Repare a malha de `C:\Modelos\peca.stl` e deixe com 90 mm de altura antes de validar."* |
+| `validar-stl` | [`.agents/skills/validar-stl/SKILL.md`](.agents/skills/validar-stl/SKILL.md) | *"Valide `C:\Modelos\peca.stl` para ver se está estanque e cabe na Saturn 3 Ultra."* |
+| `validar-fatiado` | [`.agents/skills/validar-fatiado/SKILL.md`](.agents/skills/validar-fatiado/SKILL.md) | *"Confira `C:\Fatiados\peca.goo` no UVtools pra ver se tem ilha ou suction cup antes de imprimir."* |
+| `calibracao-por-foto` | [`.agents/skills/calibracao-por-foto/SKILL.md`](.agents/skills/calibracao-por-foto/SKILL.md) | *"Imprimi o XP2 em 2.5s (foto anexa) — o que ajusto na exposição?"* |
+| `diagnostico-e-log` | [`.agents/skills/diagnostico-e-log/SKILL.md`](.agents/skills/diagnostico-e-log/SKILL.md) | *"A peça soltou dos suportes usando `C:\Fatiados\peca.goo`; investigue e gere o log."* |
 
 ---
 
@@ -61,46 +80,27 @@ Resumo consolidado de [`hardware/impressora.md`](hardware/impressora.md):
 
 | Script | Função | Dependências | Códigos de saída |
 | --- | --- | --- | --- |
-| [`scripts/validar_stl.py`](scripts/validar_stl.py) | Valida integridade geométrica de arquivos `.stl` (`watertight`, arestas de borda/non-manifold, consistência de normais, faces degeneradas, corpos desconexos), calcula dimensões em `mm` (com conversão de unidade) e volume em `mL`, com comparação opcional de envelope e saída JSON. | Python `3.12+`, `trimesh`, `numpy` | `0` OK · `1` problemas críticos · `2` erro de arquivo · `3` dependência ausente |
+| [`scripts/setup_env.ps1`](scripts/setup_env.ps1) | Cria `.venv`, instala `trimesh` + `numpy` e checa/instala `UVtoolsCmd`. | PowerShell + `uv` ou Python 3.12+ | `0` OK |
+| [`scripts/validar_stl.py`](scripts/validar_stl.py) | Valida integridade de `.stl` (`watertight`, bordas abertas, `non-manifold`, normais, corpos desconexos, dimensões em mm, volume em mL e checagem de envelope). | Python 3.12+, `trimesh`, `numpy` | `0` OK · `1` problemas críticos · `2` erro de arquivo · `3` dep. ausente |
+| [`scripts/prep_malha_blender.py`](scripts/prep_malha_blender.py) | Script Blender headless para importar, ajustar unidade/altura, aplicar escalas, fazer reparo topológico conservador e exportar STL binário sem sobrescrever o original. | Blender 4.2+ (`bpy`) | `0` OK · `1` arestas restantes · `2` erro entrada · `3` fora do Blender |
+| [`scripts/ler_fatiado.py`](scripts/ler_fatiado.py) | Lê cabeçalhos binários de **`.goo` (V3.0)** e **`.ctb` (v2–v5)** sem dependências externas e gera logs preenchidos automaticamente (`--gerar-log`). | Python 3.12+ (stdlib) | `0` OK · `2` erro de arquivo/formato |
+| [`scripts/validar_fatiado.py`](scripts/validar_fatiado.py) | Combina leitura de cabeçalho `.goo`/`.ctb` com detecção camada por camada via **`UVtoolsCmd`** (ilhas, *suction cups*, *resin traps*, camadas vazias). | Python 3.12+ + `UVtoolsCmd` | `0` OK · `1` problemas críticos · `2` erro entrada · `3` UVtools ausente |
 
-### Preparação única do ambiente Python (PowerShell — Windows 11)
-
-> No Windows 11, utilize `python`, `py -3.12` ou `.\.venv\Scripts\python.exe` (evite `python3`, que pode acionar o alias da Microsoft Store).
-
-```powershell
-uv venv .venv
-.\.venv\Scripts\python.exe -m pip install trimesh numpy
-```
-
-### Exemplos de execução
+### Exemplos rápidos (PowerShell)
 
 ```powershell
-# Validação padrão (assume unidade de entrada em milímetros)
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca.stl"
+# Validar STL pré-fatiamento
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca.stl" --build-volume 218.88,122.88,260
 
-# Especificando unidade física do STL (mm, cm, m, in) e checando envelope da Saturn 3 Ultra
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca.stl" --unit cm --build-volume 218.88,122.88,260
+# Reparar e escalar STL/OBJ no Blender (headless)
+blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.stl" "C:\Modelos\peca_preparada.stl" --repair
 
-# Saída em JSON para pipelines/agentes
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca.stl" --json
+# Validar fatiado .goo/.ctb (ilhas + suction cups via UVtools)
+.\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.goo"
+
+# Ler parâmetros do .goo/.ctb e gerar log automático em logs/
+.\.venv\Scripts\python.exe scripts\ler_fatiado.py "C:\Fatiados\peca.goo" --gerar-log --resina "Elegoo Standard Cinza" --resultado "Sucesso"
+
+# Rodar suíte de testes automatizados
+.\.venv\Scripts\python.exe -m pytest -v
 ```
-
----
-
-## Status Atual e Pendências
-
-Baseado na auditoria real registrada em [`hardware/ambiente-local.md`](hardware/ambiente-local.md) (2026-12-14):
-
-### Já funciona / confirmado hoje
-
-- **Ambiente Windows 11 Pro**: Blender `4.2.16 LTS`, CHITUBOX `v1.4.1` (`CHITUBOX One`), Python `3.12.10`, `pip 26.3`, `uv 0.13.9`, `winget v1.30.320` e Git `2.56.1.windows.2` (com SSH configurado para este repositório).
-- **Base de conhecimento e skills**: documentação de hardware, regras de resina, calibração, diagnóstico de falhas, template de logs, avaliação de MCPs e as 3 Agent Skills prontas.
-- **Script `scripts/validar_stl.py`**: sintaxe, CLI (`--help`), tratamento de erros e detecção limpa de dependências ausentes testados no Windows 11.
-
-### Pendências para automação completa
-
-- [ ] **Instalar dependências Python do validador**: criar `.venv` e instalar `trimesh` + `numpy`, validando um arquivo `.stl` real de ponta a ponta.
-- [ ] **Instalar UVtools (Windows 11)**: recomendado para inspeção determinística pós-fatiamento de `.goo` e `.ctb` (ilhas, *suction cups*, *resin traps*).
-- [ ] **Resolver itens `[VERIFICAR]` no hardware local**: confirmar firmware da Saturn 3 Ultra, película atual no tanque, perfil/ChituManager no CHITUBOX v1.4.1, addons do Blender 4.2 (`object_print3d_utils` e `blender_mcp.py`) e encaixe da plataforma na Mercury Plus V3.0.
-- [ ] **Registrar a primeira calibração real**: criar o primeiro arquivo em `logs/` a partir de [`logs/TEMPLATE.md`](logs/TEMPLATE.md).
-- [ ] *(Opcional)* **Node.js LTS (`>= 18`)**: necessário apenas caso decida adotar servidores MCP em Node/TypeScript descritos em [`mcps/README.md`](mcps/README.md).

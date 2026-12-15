@@ -104,6 +104,32 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _count_connected_bodies_fallback(faces: Any, vertex_count: int) -> int:
+    """Conta componentes conexos por vértices compartilhados via Union-Find (sem exigir scipy/networkx)."""
+    if vertex_count == 0 or len(faces) == 0:
+        return 0
+    parent = list(range(vertex_count))
+    used = [False] * vertex_count
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a, b, c in faces:
+        ia, ib, ic = int(a), int(b), int(c)
+        used[ia] = used[ib] = used[ic] = True
+        ra, rb, rc = find(ia), find(ib), find(ic)
+        if ra != rb:
+            parent[rb] = ra
+        if ra != rc:
+            parent[rc] = ra
+
+    roots = {find(i) for i, is_used in enumerate(used) if is_used}
+    return len(roots)
+
+
 def analyze_stl(
     stl_path: Path,
     input_unit: str,
@@ -178,7 +204,8 @@ def analyze_stl(
     euler_number = int(mesh.euler_number)
 
     raw_volume_mm3 = float(mesh.volume)
-    normals_inverted = raw_volume_mm3 < 0.0
+    # Em malhas abertas (não watertight), mesh.volume pode ter sinal negativo espúrio
+    normals_inverted = is_watertight and (raw_volume_mm3 < 0.0)
     volume_mm3 = abs(raw_volume_mm3)
     volume_ml = volume_mm3 / 1000.0  # 1 mL = 1 cm³ = 1000 mm³
 
@@ -196,11 +223,14 @@ def analyze_stl(
     face_areas = mesh.area_faces
     degenerate_faces = int(np.sum(face_areas <= 1e-12))
 
-    # Componentes desconexos
+    # Componentes desconexos (trimesh.body_count/split exigem scipy ou networkx; fallback puro sem dependência extra)
     try:
         body_count = int(mesh.body_count)
     except Exception:
-        body_count = len(mesh.split(only_watertight=False))
+        try:
+            body_count = len(mesh.split(only_watertight=False))
+        except Exception:
+            body_count = _count_connected_bodies_fallback(mesh.faces, len(mesh.vertices))
 
     critical_issues: list[str] = []
     warnings: list[str] = []
@@ -260,7 +290,9 @@ def analyze_stl(
     if build_volume_mm is not None:
         bx, by, bz = build_volume_mm
         fits_as_oriented = dim_x <= bx and dim_y <= by and dim_z <= bz
-        fits_any_rotation = sorted(extents_mm) <= sorted(build_volume_mm)
+        fits_any_rotation = all(
+            dim <= limit for dim, limit in zip(sorted(extents_mm), sorted(build_volume_mm))
+        )
         build_volume_check = {
             "build_volume_mm": {"x": bx, "y": by, "z": bz},
             "fits_current_orientation": fits_as_oriented,

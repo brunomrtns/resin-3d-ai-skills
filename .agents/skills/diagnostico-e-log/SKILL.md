@@ -11,19 +11,14 @@ Esta skill padroniza a investigação de problemas em impressões 3D de resina e
 
 ---
 
-## Etapa 1 — Coleta de Dados Dinâmicos da Impressão
+## Etapa 1 — Coleta de Dados Dinâmicos da Impressão (Script-First)
 
-Nunca assuma condições variáveis. Solicite ao usuário (ou leia de um log existente informado por ele):
+Nunca assuma condições variáveis — mas **evite fazer o usuário digitar parâmetros manualmente quando o arquivo fatiado existir**:
 
-1. **Identificação**: data, impressora usada, nome da peça/teste e arquivo STL/fatiado (`.goo` / `.ctb`).
-2. **Condições materiais e ambientais**:
-   - Resina utilizada (marca, modelo, cor) e **lote** (se conhecido).
-   - **Temperatura ambiente** aproximada no momento da impressão (e da resina, se medida).
-   - **Película instalada atualmente no tanque** (ACF, PFA/nFEP ou FEP) e condição visual/tempo de uso.
-3. **Parâmetros relevantes usados**:
-   - Fatiador e versão, altura de camada, camadas base, exposição base, exposição normal, distâncias e velocidades de *lift/retract*, tempo de repouso (*wait/rest time*), se a peça era oca (espessura e furos) e estilo de suportes.
-4. **Evidências do problema**:
-   - O que aconteceu fisicamente (descrição objetiva, onde ocorreu na mesa, em qual altura aproximada, se sobrou resina curada na película, se os suportes imprimiram, fotos se o usuário fornecer).
+1. **Se o usuário tiver o arquivo `.goo` ou `.ctb`**: execute imediatamente `scripts/ler_fatiado.py "<arquivo>"` (ou `scripts/validar_fatiado.py "<arquivo>"` se suspeitar de ilhas/*suction cups*) para extrair automaticamente altura de camada, exposição base/normal, velocidades de lift/retract, wait time, volume e tempo de impressão.
+2. **Peça ao usuário apenas o que NÃO está no arquivo**:
+   - Resina utilizada (marca, modelo, cor) e, se souber, temperatura ambiente aproximada e película instalada (ACF, PFA/nFEP ou FEP).
+   - O que aconteceu fisicamente (descrição objetiva, onde ocorreu na mesa, se sobrou resina curada na película, se os suportes imprimiram, e foto do celular se disponível).
 
 Se algum dado não tiver sido medido ou não for conhecido, registre explicitamente como `[VERIFICAR]` ou `Não informado` — nunca invente.
 
@@ -56,11 +51,10 @@ Apresente ao usuário um diagnóstico objetivo contendo:
 
 Após a análise (e novamente após o resultado do teste de acompanhamento):
 
-1. Crie ou atualize o arquivo de log em `logs/` seguindo integralmente `logs/TEMPLATE.md`.
-2. Use a convenção de nome: `logs/AAAA-MM-DD_<slug-da-peca-ou-teste>.md`.
-3. Preencha:
-   - Metadados e parâmetros reais utilizados.
-   - Problemas identificados e diagnóstico estruturado.
-   - Ajustes aprovados/realizados pelo usuário (indicando confirmação).
-   - Aprendizados claros para consulta futura.
-4. Preserve logs anteriores sem apagar histórico de tentativas fracassadas — falhas documentadas evitam repetir o mesmo erro.
+1. **Se o arquivo `.goo` ou `.ctb` estiver disponível**: gere a base automaticamente com:
+   ```powershell
+   .\.venv\Scripts\python.exe scripts\ler_fatiado.py "C:\Fatiados\peca.goo" --gerar-log --resina "<resina>" --resultado "<Falha/Sucesso>" --notas "<resumo>"
+   ```
+   Em seguida, complemente o arquivo gerado com o diagnóstico, o ajuste aprovado e o aprendizado.
+2. **Caso não haja arquivo fatiado**: crie o arquivo em `logs/AAAA-MM-DD_<slug-da-peca-ou-teste>.md` usando o **Modo Rápido** de `logs/TEMPLATE.md` (mais a seção de diagnóstico).
+3. Preserve logs anteriores sem apagar histórico de tentativas fracassadas — falhas documentadas evitam repetir o mesmo erro.
