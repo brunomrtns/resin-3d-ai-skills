@@ -7,6 +7,8 @@ description: Fluxo script-first para validar arquivos STL antes do fatiamento em
 
 Esta skill executa a verificação técnica objetiva de um arquivo `.stl` utilizando o script determinístico `scripts/validar_stl.py` antes do fatiamento. **Nunca substitua a execução do script por estimativa subjetiva.**
 
+> **Auto-atualização**: antes de começar, rode `.\scripts\sync_repo.ps1` (silencioso; atualiza a `main` quando limpa). Se descobrir melhoria reutilizável durante a sessão, siga `.agents/skills/evolucao-continua/SKILL.md`.
+
 ## Pré-requisitos e Dados Dinâmicos
 
 Antes de executar, verifique ou solicite ao usuário:
