@@ -19,9 +19,20 @@ Antes de iniciar, confirme com o usuário:
 
 ---
 
-## Etapa 1 — Execução Automatizada (Script-First, Headless)
+## Etapa 1 — Execução Automatizada (Script-First)
 
-Sempre comece executando o script determinístico no PowerShell nativo:
+Escolha a rota mais rápida conforme o caso:
+
+### Opção A — Reparo pesado rápido em Python (sem abrir Blender — recomendado para STLs quebrados)
+Se o STL falhou em `validar_stl.py` com buracos, arestas non-manifold ou fragmentos flutuantes:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\reparar_stl.py "C:\Modelos\peca.stl" "C:\Modelos\peca_reparada.stl" --min-comp-faces 500
+```
+Usa `PyMeshFix` + `manifold3d` por componente (preservando sub-peças reais e descartando poeira/ruído) e devolve malha *watertight* em segundos.
+
+### Opção B — Preparação no Blender Headless (`scripts/prep_malha_blender.py`)
+Sempre que precisar importar `.blend`/`.fbx` ou fazer limpeza conservadora no Blender:
 
 ```powershell
 # Inspecionar, padronizar escala/unidades, reparar topologia conservadora e exportar STL binário
@@ -29,6 +40,13 @@ blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.
 
 # Redimensionando proporcionalmente para altura Z alvo (ex.: 85 mm) com saída JSON
 blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.obj" "C:\Modelos\peca_preparada.stl" --unit cm --target-height-mm 85 --repair --json
+```
+
+### Preview Visual em 2 Ângulos (opcional, ótimo para o agente "ver" a peça)
+Antes de sugerir orientação ou posição de suportes, gere 2 PNGs padronizados (3/4 frontal e traseiro) via Blender Cycles CPU:
+
+```powershell
+blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews" --json
 ```
 
 O script executa automaticamente:

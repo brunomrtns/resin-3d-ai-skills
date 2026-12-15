@@ -29,11 +29,11 @@ python scripts\validar_stl.py "C:\Caminho\Para\peca.stl"
 # Especificando unidade de entrada explicitamente (mm, cm, m, in)
 python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit cm
 
-# Comparando opcionalmente com o volume de impressão obtido de hardware/impressora.md
-python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --build-volume "<X,Y,Z>"
+# Comparando opcionalmente com o volume de impressão obtido de hardware/impressora.md + checagem de espessura mínima por raycast
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --build-volume "<X,Y,Z>" --check-thickness --min-thickness-mm 1.2
 
 # Saída estruturada em JSON (útil para automação/pipeline)
-python scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --json
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Caminho\Para\peca.stl" --unit mm --check-thickness --json
 ```
 
 ---
@@ -72,5 +72,7 @@ Ao apresentar o relatório ao usuário, destaque sempre:
 
 ## Próximo Passo Recomendado
 
-- **Se houver falhas críticas (`código 1`)**: encaminhe o modelo para a skill `prep-malha-blender` (ou confirme com o usuário se deseja reparar no Blender).
-- **Se aprovado (`código 0`)**: prossiga para orientação, oco/drenagem (se aplicável) e suportes no fatiador conforme `docs/regras-resina.md`.
+- **Se houver falhas críticas (`código 1`)**:
+  - Para reparo pesado rápido em Python puro (buracos, malha não-watertight, fragmentos soltos): execute `.\.venv\Scripts\python.exe scripts\reparar_stl.py "<entrada.stl>" "<saida_reparada.stl>"` e revalide com `validar_stl.py`.
+  - Para ajustes de cena/escala ou reparo manual guiado: encaminhe para a skill `prep-malha-blender`.
+- **Se aprovado (`código 0`)**: opcionalmente gere 2 previews visuais com `scripts\render_preview.py` (para avaliar orientação e suportes) e prossiga para fatiamento no CHITUBOX + `validar-fatiado`.

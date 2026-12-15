@@ -32,18 +32,18 @@ try {
     if ($uvCmd) {
         Write-Host "[1/3] Criando/atualizando .venv com uv..." -ForegroundColor Green
         uv venv .venv --allow-existing
-        uv pip install --python .\.venv\Scripts\python.exe trimesh numpy
+        uv pip install --python .\.venv\Scripts\python.exe trimesh numpy pymeshfix manifold3d rtree
     } else {
         Write-Host "[1/3] Criando/atualizando .venv com python..." -ForegroundColor Green
         if (-not (Test-Path ".\.venv\Scripts\python.exe")) {
             python -m venv .venv
         }
         .\.venv\Scripts\python.exe -m pip install --upgrade pip
-        .\.venv\Scripts\python.exe -m pip install trimesh numpy
+        .\.venv\Scripts\python.exe -m pip install trimesh numpy pymeshfix manifold3d rtree
     }
 
-    Write-Host "[2/3] Validando importação de trimesh e numpy..." -ForegroundColor Green
-    .\.venv\Scripts\python.exe -c "import trimesh, numpy; print(f'OK: trimesh {trimesh.__version__}, numpy {numpy.__version__}')"
+    Write-Host "[2/3] Validando importação das bibliotecas 3D..." -ForegroundColor Green
+    .\.venv\Scripts\python.exe -c "import trimesh, numpy, pymeshfix, manifold3d, rtree; print(f'OK: trimesh {trimesh.__version__}, numpy {numpy.__version__}, pymeshfix + manifold3d + rtree')"
 
     Write-Host "[3/3] Verificando UVtools (inspeção de .goo/.ctb)..." -ForegroundColor Green
     $uvtoolsFound = Get-Command UVtoolsCmd -ErrorAction SilentlyContinue

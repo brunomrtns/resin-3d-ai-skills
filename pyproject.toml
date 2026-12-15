@@ -5,7 +5,10 @@ description = "Automação determinística e Agent Skills para impressão 3D em 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "manifold3d>=3.0",
     "numpy>=1.26",
+    "pymeshfix>=0.16",
+    "rtree>=1.2",
     "trimesh>=4.0",
 ]
 

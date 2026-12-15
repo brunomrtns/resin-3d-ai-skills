@@ -59,14 +59,18 @@ Consulte `hardware/ambiente-local.md` (se existir localmente; caso contrário, u
 ### Scripts principais
 
 ```powershell
-# 0. Setup único do ambiente Python (.venv + trimesh + numpy) e checagem de UVtools
+# 0. Setup único do ambiente Python (.venv + trimesh/pymeshfix/manifold3d/rtree) e checagem de UVtools
 .\scripts\setup_env.ps1
 
-# 1. Preparo/reparo conservador no Blender (headless)
-blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.stl" "C:\Modelos\peca_preparada.stl" --repair
+# 1a. Reparo pesado rápido em Python (PyMeshFix + manifold3d, sem abrir Blender)
+.\.venv\Scripts\python.exe scripts\reparar_stl.py "C:\Modelos\peca.stl" "C:\Modelos\peca_reparada.stl"
 
-# 2. Validação geométrica pré-fatiamento (.stl)
-.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca_preparada.stl" --build-volume 218.88,122.88,260
+# 1b. Preparo/reparo conservador no Blender (headless) + preview visual em 2 ângulos
+blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.stl" "C:\Modelos\peca_preparada.stl" --repair
+blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews"
+
+# 2. Validação geométrica pré-fatiamento (.stl) + espessura mínima (raycast)
+.\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca_preparada.stl" --build-volume 218.88,122.88,260 --check-thickness
 
 # 3. Validação pós-fatiamento (.goo / .ctb) via cabeçalho + UVtoolsCmd
 .\.venv\Scripts\python.exe scripts\validar_fatiado.py "C:\Fatiados\peca.goo"

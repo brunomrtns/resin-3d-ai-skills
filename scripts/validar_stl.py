@@ -96,6 +96,26 @@ def build_arg_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
+        "--check-thickness",
+        action="store_true",
+        help=(
+            "Opcional: estima espessura local (mm) por raycasting interno (-normal) "
+            "para alertar paredes/detalhes finos demais para resina (requer 'rtree')."
+        ),
+    )
+    parser.add_argument(
+        "--min-thickness-mm",
+        type=float,
+        default=1.2,
+        help="Limiar de alerta (percentil 5%%) para --check-thickness em mm (padrão: 1.2 mm).",
+    )
+    parser.add_argument(
+        "--thickness-samples",
+        type=int,
+        default=600,
+        help="Número de raios amostrados na superfície quando --check-thickness está ativo (padrão: 600).",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         dest="output_json",
@@ -130,10 +150,71 @@ def _count_connected_bodies_fallback(faces: Any, vertex_count: int) -> int:
     return len(roots)
 
 
+def estimate_thickness_mm(mesh: Any, samples: int = 600, seed: int = 42) -> dict[str, Any]:
+    """Estima espessura local (mm) via raycasting interno (-normal) usando trimesh + rtree."""
+    import numpy as np
+    import trimesh
+
+    try:
+        pts, fidx = trimesh.sample.sample_surface(mesh, max(int(samples), 50), seed=seed)
+        normals = mesh.face_normals[fidx]
+        origins = pts - normals * 1e-4
+        locs, idx_ray, _idx_tri = mesh.ray.intersects_location(
+            ray_origins=origins,
+            ray_directions=-normals,
+            multiple_hits=False,
+        )
+    except ImportError as exc:
+        return {
+            "available": False,
+            "reason": f"Dependência opcional ausente para raycasting ({exc}). Instale 'rtree'.",
+        }
+    except Exception as exc:
+        return {
+            "available": False,
+            "reason": f"Falha ao executar raycasting de espessura: {exc}",
+        }
+
+    if len(locs) == 0:
+        return {
+            "available": True,
+            "valid_rays": 0,
+            "total_rays": int(len(pts)),
+            "min_mm": None,
+            "pct5_mm": None,
+            "median_mm": None,
+        }
+
+    dists = np.linalg.norm(locs - pts[idx_ray], axis=1)
+    valid = dists[np.isfinite(dists) & (dists > 1e-3)]
+    if len(valid) == 0:
+        return {
+            "available": True,
+            "valid_rays": 0,
+            "total_rays": int(len(pts)),
+            "min_mm": None,
+            "pct5_mm": None,
+            "median_mm": None,
+        }
+
+    return {
+        "available": True,
+        "valid_rays": int(len(valid)),
+        "total_rays": int(len(pts)),
+        "min_mm": round(float(valid.min()), 3),
+        "pct5_mm": round(float(np.percentile(valid, 5)), 3),
+        "median_mm": round(float(np.median(valid)), 3),
+    }
+
+
 def analyze_stl(
     stl_path: Path,
     input_unit: str,
     build_volume_mm: tuple[float, float, float] | None,
+    *,
+    check_thickness: bool = False,
+    min_thickness_mm: float = 1.2,
+    thickness_samples: int = 600,
 ) -> tuple[dict[str, Any], int]:
     """Carrega e valida a malha STL utilizando trimesh e numpy."""
     try:
@@ -309,6 +390,22 @@ def analyze_stl(
                 f"informado ({bx:.2f} x {by:.2f} x {bz:.2f} mm); será necessário rotacionar no fatiador."
             )
 
+    # Checagem opcional de espessura mínima (raycasting interno -normal)
+    thickness_check: dict[str, Any] | None = None
+    if check_thickness:
+        thickness_check = estimate_thickness_mm(mesh, samples=thickness_samples)
+        thickness_check["threshold_mm"] = round(float(min_thickness_mm), 3)
+        if not thickness_check.get("available"):
+            warnings.append(str(thickness_check.get("reason")))
+        else:
+            pct5 = thickness_check.get("pct5_mm")
+            if pct5 is not None and pct5 < min_thickness_mm:
+                warnings.append(
+                    f"Espessura fina detectada (percentil 5%: {pct5:.3f} mm; mínimo observado: "
+                    f"{thickness_check['min_mm']:.3f} mm < limiar {min_thickness_mm:.2f} mm). "
+                    "Regiões finas (dedos, antenas, paredes) podem quebrar na remoção de suportes."
+                )
+
     status = "ok" if not critical_issues else "issues_found"
     exit_code = EXIT_OK if not critical_issues else EXIT_MESH_ISSUES
 
@@ -347,6 +444,7 @@ def analyze_stl(
             "reliable": is_watertight and is_volume,
         },
         "build_volume_check": build_volume_check,
+        "thickness_check": thickness_check,
         "critical_issues": critical_issues,
         "warnings": warnings,
         "exit_code": exit_code,
@@ -403,6 +501,20 @@ def print_human_report(report: dict[str, Any]) -> None:
     print(f"  Faces degeneradas      : {geom['degenerate_faces']}")
     print(f"  Numero de Euler        : {geom['euler_number']}")
 
+    if report.get("thickness_check") is not None:
+        tc = report["thickness_check"]
+        print("-" * 72)
+        print("ESPESSURA LOCAL (RAYCAST)")
+        if not tc.get("available"):
+            print(f"  Indisponivel           : {tc.get('reason')}")
+        elif tc.get("pct5_mm") is None:
+            print("  Sem raios validos      : nao foi possivel medir espessura interna.")
+        else:
+            print(
+                f"  Min / Pct5 / Mediana   : {tc['min_mm']:.3f} / {tc['pct5_mm']:.3f} / {tc['median_mm']:.3f} mm "
+                f"(limiar: {tc['threshold_mm']:.2f} mm, {tc['valid_rays']}/{tc['total_rays']} raios)"
+            )
+
     if report["critical_issues"]:
         print("-" * 72)
         print("PROBLEMAS CRITICOS")
@@ -447,7 +559,14 @@ def main(argv: list[str] | None = None) -> int:
             print_human_report(payload)
         return EXIT_INPUT_ERROR
 
-    report, exit_code = analyze_stl(stl_path, args.unit, args.build_volume)
+    report, exit_code = analyze_stl(
+        stl_path,
+        args.unit,
+        args.build_volume,
+        check_thickness=args.check_thickness,
+        min_thickness_mm=args.min_thickness_mm,
+        thickness_samples=args.thickness_samples,
+    )
     if args.output_json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
