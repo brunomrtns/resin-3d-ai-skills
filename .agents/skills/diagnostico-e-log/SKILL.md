@@ -7,6 +7,8 @@ description: Procedimento estruturado para investigar falhas ou resultados de im
 
 Esta skill padroniza a investigação de problemas em impressões 3D de resina e garante rastreabilidade contínua em `logs/`.
 
+> **Auto-atualização**: antes de começar, rode `.\scripts\sync_repo.ps1`. Ao confirmar uma causa raiz ou ajuste validado que enriqueça a base, siga `.agents/skills/evolucao-continua/SKILL.md`.
+
 > **Regra de segurança inegociável**: **NUNCA altere automaticamente parâmetros de impressão, perfis do fatiador ou configurações da impressora sem confirmação explícita do usuário.** Sempre apresente o diagnóstico, explique o motivo do ajuste proposto e aguarde aprovação.
 
 ---

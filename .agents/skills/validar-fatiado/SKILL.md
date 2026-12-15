@@ -7,6 +7,8 @@ description: Fluxo script-first para inspecionar arquivos fatiados (.goo e .ctb)
 
 Em impressão 3D de resina (MSLA), validar apenas o STL encontra erros de malha, mas **a maioria das falhas reais** (ilhas sem suporte, *suction cups*, *resin traps*) só aparece **depois do fatiamento**. Esta skill executa verificação determinística no arquivo `.goo` ou `.ctb` antes de colocá-lo na impressora.
 
+> **Auto-atualização**: antes de começar, rode `.\scripts\sync_repo.ps1`. Se surgir melhoria ou solução reutilizável, siga `.agents/skills/evolucao-continua/SKILL.md`.
+
 ## Etapa 1 — Executar Validação Pós-Fatiamento
 
 Execute no PowerShell nativo (a partir da raiz do repositório):

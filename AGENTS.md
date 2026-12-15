@@ -43,7 +43,10 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 5. **Rastreabilidade sem burocracia**: registre impressões relevantes, calibrações e falhas em `logs/`. Sempre que houver um arquivo `.goo` ou `.ctb`, use `scripts/ler_fatiado.py --gerar-log` para preencher os parâmetros automaticamente em vez de obrigar o usuário a digitar manualmente.
 6. **Segurança e preservação**: não instale software, não altere configurações do sistema, não modifique parâmetros de impressão automaticamente e não execute comandos destrutivos sem confirmação explícita do usuário. Preserve arquivos originais.
 7. **Execução real**: nunca declare uma ferramenta instalada, um script validado ou uma tarefa concluída sem execução e verificação efetivas. Se uma dependência faltar, reporte claramente.
-8. **Controle de versão**: nunca execute `git push --force`, nunca descarte histórico existente e não realize `commit` ou `push` para o remoto sem autorização explícita do usuário.
+8. **Controle de versão e Evolução Contínua ("Um PR não é demais")**:
+   - **Auto-atualização no início da sessão**: antes de executar qualquer skill ou tarefa, rode silenciosamente `.\scripts\sync_repo.ps1` para manter a `main` e o `.venv` sincronizados com `origin/main` (nunca sobrescreve alterações locais nem trava offline).
+   - **Captura proativa de conhecimento via PR**: sempre que descobrir algo reutilizável durante uma sessão (nova solução de erro, integração, script auxiliar, melhoria de skill ou perfil de resina validado), siga `.agents/skills/evolucao-continua/SKILL.md` para abrir/atualizar um **Pull Request em branch dedicada (`auto/AAAA-MM-DD-<slug>`)**, sanitizando dados pessoais e voltando para a `main` ao final.
+   - **Proteções inegociáveis**: continua estritamente proibido `git push --force`, apagar histórico existente ou dar push direto na `main`.
 
 ---
 
@@ -59,7 +62,8 @@ Consulte `hardware/ambiente-local.md` (se existir localmente; caso contrário, u
 ### Scripts principais
 
 ```powershell
-# 0. Setup único do ambiente Python (.venv + trimesh/pymeshfix/manifold3d/rtree) e checagem de UVtools
+# 0. Sincronização automática (início de sessão) e setup único do ambiente Python
+.\scripts\sync_repo.ps1
 .\scripts\setup_env.ps1
 
 # 1a. Reparo pesado rápido em Python (PyMeshFix + manifold3d, sem abrir Blender)
@@ -92,8 +96,9 @@ Cada subpasta em `.agents/skills/<nome-da-skill>/` contém um arquivo `SKILL.md`
 | `prep-malha-blender` | `.agents/skills/prep-malha-blender/SKILL.md` | Importação, escala e reparo conservador de malha via `scripts/prep_malha_blender.py` (com recomendação de ocar/furar no CHITUBOX para peças orgânicas). |
 | `validar-stl` | `.agents/skills/validar-stl/SKILL.md` | Validação geométrica determinística de arquivos `.stl` via `scripts/validar_stl.py` antes do fatiamento. |
 | `validar-fatiado` | `.agents/skills/validar-fatiado/SKILL.md` | Inspeção pós-fatiamento de `.goo`/`.ctb` (cabeçalho + ilhas, *suction cups* e *resin traps* via `UVtoolsCmd`). |
-| `calibracao-por-foto` | `.agents/skills/calibracao-por-foto/SKILL.md` | Fluxo rápido para iniciantes calibrarem exposição de resina via foto do celular (XP2 / Cones of Calibration) com 1 ajuste concreto por rodada. |
+| `calibracao-por-foto` | `.agents/skills/calibracao-por-foto/SKILL.md` | Fluxo rápido para iniciantes calibrarem exposição de resina via perfil pronto ou teste único UVtools + foto do celular. |
 | `diagnostico-e-log` | `.agents/skills/diagnostico-e-log/SKILL.md` | Investigação de falhas, extração automática de parâmetros do `.goo`/`.ctb`, proposta de ajustes confirmados e registro em `logs/`. |
+| `evolucao-continua` | `.agents/skills/evolucao-continua/SKILL.md` | Auto-atualização da base (`sync_repo.ps1`) e abertura automática de PR (`auto/...`) sempre que surgir conhecimento, correção ou integração reutilizável. |
 
 Fluxo recomendado de ponta a ponta:
 
