@@ -6,6 +6,25 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 
 ---
 
+## 0. REGRA ABSOLUTA — Atualização Constante e Branch Única (`main`)
+
+> **LEI INEGOCIÁVEL (execute ANTES de pesquisar, ler arquivos ou responder qualquer pedido):**
+
+1. **Atualização Constante (sempre primeiro passo)**: antes de sair pesquisando no projeto, lendo arquivos ou rodando qualquer skill, execute **imediatamente**:
+   ```powershell
+   .\scripts\sync_repo.ps1
+   ```
+   *(Ou `git pull --rebase --autostash origin main` se fora do PowerShell.)*
+2. **Alteração local ou conflito no `git pull` → RESOLVER E ATUALIZAR MESMO ASSIM**:
+   - Pela regra de Evolução Contínua, não deveria sobrar alteração local sem push — mas **se acontecer** (ou se `sync_repo.ps1` retornar código `1` / `CONFLITO_DETECTADO`), **nunca pule a atualização**.
+   - Inspecione o conflito (`git status` / `git diff`), resolva preservando as mudanças válidas locais e remotas, conclua o rebase/stash, commite o que for válido e garanta que a cópia local esteja sincronizada com `origin/main` antes de prosseguir.
+3. **Branch única `main` — SEM PR / SEM MR / SEM branches paralelas (permissão pré-aprovada)**:
+   - Este projeto utiliza **EXCLUSIVAMENTE a branch `main`**. **Nunca crie branches temporárias (`auto/...`, `feat/...`) e nunca abra Pull Request / Merge Request.**
+   - **Permissão expressa e permanente do dono do repositório**: o agente de IA está **pré-autorizado** a executar `git add`, `git commit` e `git push origin main` diretamente na `main` para toda melhoria, correção, aprendizado, perfil validado ou log sanitizado que produzir.
+   - **Proteções que continuam valendo**: continua proibido `git push --force`, apagar histórico existente ou commitar dados sensíveis/pessoais (`hardware/ambiente-local.md`, `.env`, credenciais, arquivos 3D pesados).
+
+---
+
 ## 1. Objetivo do Repositório
 
 - Centralizar especificações verificadas do hardware e do ambiente local.
@@ -43,10 +62,10 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 5. **Rastreabilidade sem burocracia**: registre impressões relevantes, calibrações e falhas em `logs/`. Sempre que houver um arquivo `.goo` ou `.ctb`, use `scripts/ler_fatiado.py --gerar-log` para preencher os parâmetros automaticamente em vez de obrigar o usuário a digitar manualmente.
 6. **Segurança e preservação**: não instale software, não altere configurações do sistema, não modifique parâmetros de impressão automaticamente e não execute comandos destrutivos sem confirmação explícita do usuário. Preserve arquivos originais.
 7. **Execução real**: nunca declare uma ferramenta instalada, um script validado ou uma tarefa concluída sem execução e verificação efetivas. Se uma dependência faltar, reporte claramente.
-8. **Controle de versão e Evolução Contínua ("Um PR não é demais")**:
-   - **Auto-atualização no início da sessão**: antes de executar qualquer skill ou tarefa, rode silenciosamente `.\scripts\sync_repo.ps1` para manter a `main` e o `.venv` sincronizados com `origin/main` (nunca sobrescreve alterações locais nem trava offline).
-   - **Captura proativa de conhecimento via PR**: sempre que descobrir algo reutilizável durante uma sessão (nova solução de erro, integração, script auxiliar, melhoria de skill ou perfil de resina validado), siga `.agents/skills/evolucao-continua/SKILL.md` para abrir/atualizar um **Pull Request em branch dedicada (`auto/AAAA-MM-DD-<slug>`)**, sanitizando dados pessoais e voltando para a `main` ao final.
-   - **Proteções inegociáveis**: continua estritamente proibido `git push --force`, apagar histórico existente ou dar push direto na `main`.
+8. **Evolução Contínua direto na `main`**:
+   - **Atualização Constante (Regra #0)**: toda sessão começa sincronizando com `origin/main` (`.\scripts\sync_repo.ps1`) **antes** de pesquisar ou agir, resolvendo eventuais conflitos locais em vez de pular o pull.
+   - **Commit e push direto na `main` (pré-aprovado pelo dono)**: sempre que a sessão alterar o projeto ou descobrir algo reutilizável (solução de erro, script, melhoria de skill, aprendizado em `docs/aprendizados.md` ou perfil em `docs/perfis-validados.md`), siga `.agents/skills/evolucao-continua/SKILL.md` para **commitar e dar `git push origin main` diretamente na `main`**, após rodar `pytest` (quando tocar em `scripts/`) e sanitizar dados pessoais.
+   - **Proibido**: `git push --force`, apagar histórico existente, criar branches paralelas/PRs ou commitar dados sensíveis/arquivos 3D pesados.
 
 ---
 
@@ -99,7 +118,7 @@ Cada subpasta em `.agents/skills/<nome-da-skill>/` contém um arquivo `SKILL.md`
 | `validar-fatiado` | `.agents/skills/validar-fatiado/SKILL.md` | Inspeção pós-fatiamento de `.goo`/`.ctb` (cabeçalho + ilhas, *suction cups* e *resin traps* via `UVtoolsCmd`). |
 | `calibracao-por-foto` | `.agents/skills/calibracao-por-foto/SKILL.md` | Fluxo rápido para iniciantes calibrarem exposição de resina via perfil pronto ou teste único UVtools + foto do celular. |
 | `diagnostico-e-log` | `.agents/skills/diagnostico-e-log/SKILL.md` | Investigação de falhas, extração automática de parâmetros do `.goo`/`.ctb`, proposta de ajustes confirmados e registro em `logs/`. |
-| `evolucao-continua` | `.agents/skills/evolucao-continua/SKILL.md` | Auto-atualização da base (`sync_repo.ps1`) e abertura automática de PR (`auto/...`) sempre que surgir conhecimento, correção ou integração reutilizável. |
+| `evolucao-continua` | `.agents/skills/evolucao-continua/SKILL.md` | Atualização constante obrigatória (`sync_repo.ps1` + resolução de conflitos) e commit/push direto na `main` (pré-aprovado) sempre que houver melhoria, correção ou aprendizado reutilizável. |
 
 ### Skills Obrigatórias e Desculpas que NÃO Valem
 
@@ -107,6 +126,7 @@ Quando o pedido cair em uma linha abaixo, **execute a skill/script ANTES de resp
 
 | Quando a tarefa envolve | Skill / Script obrigatório |
 | --- | --- |
+| **Início de qualquer sessão ou antes de pesquisar arquivos no projeto** | **Regra #0**: `.\scripts\sync_repo.ps1` (ou `git pull --rebase --autostash origin main`) |
 | Arquivo `.stl` pronto para fatiar ou recém-editado | `validar-stl` (`scripts/validar_stl.py`) |
 | Arquivo `.goo` ou `.ctb` antes de colocar na impressora | `validar-fatiado` (`scripts/validar_fatiado.py`) |
 | Edição geométrica (corte com pinos, base, kitbash, engrossar parte fina) | `modelar-e-editar-blender` (+ `validar-stl` ao final) |
@@ -115,6 +135,9 @@ Quando o pedido cair em uma linha abaixo, **execute a skill/script ANTES de resp
 
 | Desculpa comum (PROIBIDA) | Realidade |
 | --- | --- |
+| *"Vou só olhar um arquivo rápido, não preciso dar `git pull`"* | O repositório é atualizado de várias máquinas; ler antes de sincronizar faz trabalhar em cima de versão velha e gerar conflito depois. |
+| *"Tem alteração local sem commit, vou pular o `git pull`"* | Resolva o conflito/rebase preservando mudanças válidas, commite e atualize mesmo assim — nunca trabalhe desatualizado. |
+| *"Vou abrir uma branch/PR por segurança em vez de subir na `main`"* | Este repositório usa **exclusivamente a `main`** com permissão pré-aprovada do dono; branch separada só fragmenta e impede o sync automático. |
 | *"O STL parece bom no preview, nem precisa rodar `validar_stl.py`"* | Normais invertidas e 2 arestas abertas parecem normais na imagem e viram bloco sólido/falha no fatiador. |
 | *"É uma peça pequena, não tem efeito ventosa"* | Até uma base côncava de 20 mm cria *suction cup* e solta dos suportes; rode `validar_fatiado.py`. |
 | *"Vou dar um tempo de exposição padrão pra essa resina"* | Exposição varia com temperatura, película (ACF vs PFA) e lote; consulte `docs/perfis-validados.md` ou calibre. |
