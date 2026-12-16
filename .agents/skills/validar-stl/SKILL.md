@@ -72,6 +72,22 @@ Ao apresentar o relatório ao usuário, destaque sempre:
 
 ---
 
+## Saída Obrigatória em Tabela (Evidência por Critério)
+
+Entregue o resultado sempre em tabela com números reais do script — **nunca aprove item por silêncio**. Se uma checagem não rodou (ex.: `--check-thickness` omitido ou `--build-volume` não passado), marque explicitamente como **`NAO VERIFICADO`**:
+
+| Critério | Status | Evidência (saída real do script) |
+| --- | --- | --- |
+| Integridade (`watertight` / bordas / non-manifold) | `PASS` / `FALHA` | Ex.: `watertight=True, bordas=0, non_manifold=0` |
+| Normais (`winding` e sinal de volume) | `PASS` / `FALHA` | Ex.: `winding_consistent=True, volume=+42.3 mL` |
+| Dimensões em mm e envelope (`hardware/impressora.md`) | `PASS` / `FALHA` / `NAO VERIFICADO` | Ex.: `64.2 × 48.0 × 90.0 mm` vs `218.88 × 122.88 × 260 mm` |
+| Espessura mínima (`--check-thickness`) | `PASS` / `ALERTA` / `NAO VERIFICADO` | Ex.: `p5 = 1.65 mm (>= 1.2 mm)` |
+| Corpos desconexos / volume estimado | `PASS` / `ALERTA` | Ex.: `1 corpo · 42.3 mL (sem suportes)` |
+
+**Veredito explícito**: `APROVADO` (código `0`) · `APROVADO COM RESSALVAS` (código `0` com alertas) · `REPROVADO` (código `1`).
+
+---
+
 ## Próximo Passo Recomendado
 
 - **Se houver falhas críticas (`código 1`)**:

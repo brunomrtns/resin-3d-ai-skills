@@ -37,6 +37,22 @@ Execute no PowerShell nativo (a partir da raiz do repositório):
 
 ---
 
+## Saída Obrigatória em Tabela (Evidência por Critério)
+
+Entregue sempre a tabela com os dados reais do script. Se `UVtoolsCmd` não estiver instalado (código `3`), os itens de camada saem explicitamente como **`NAO VERIFICADO`** (nunca como "OK"):
+
+| Critério | Status | Evidência (saída real do script) |
+| --- | --- | --- |
+| Cabeçalho `.goo`/`.ctb` (exposição, camada, tempo, mL) | `PASS` / `ALERTA` | Ex.: `0.05 mm · 2.6 s / 28 s base · 3h12 · 48.5 mL` |
+| Ilhas sem suporte (`Island`) | `PASS` / `FALHA` / `NAO VERIFICADO` | Ex.: `0 ilhas` (ou `4 ilhas -> auto-reparado em *_reparado.goo`) |
+| Efeito ventosa (`SuctionCup`) | `PASS` / `FALHA` / `NAO VERIFICADO` | Ex.: `0 suction cups` |
+| Bolsões de resina (`ResinTrap`) | `PASS` / `FALHA` / `NAO VERIFICADO` | Ex.: `0 resin traps` |
+| Tempo de repouso (`Wait Before Cure`) | `PASS` / `ALERTA` / `NAO VERIFICADO` | Ex.: `1.0 s` (alertar se `0 s` em peça grande) |
+
+**Veredito explícito**: `APROVADO` (código `0`) · `APROVADO APOS AUTO-REPARO` · `REPROVADO` (código `1`) · `NAO VERIFICADO` (código `3`, sem UVtools).
+
+---
+
 ## Etapa 2 — Gerar Log Automático (Zero Burocracia)
 
 Se o usuário for imprimir o arquivo (ou acabou de imprimir), gere o log automaticamente a partir do cabeçalho binário sem fazê-lo digitar parâmetros do fatiador manualmente:

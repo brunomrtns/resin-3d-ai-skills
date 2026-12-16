@@ -37,8 +37,8 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 ## 3. Regras Fundamentais
 
 1. **Precisão técnica**: nunca invente especificações, compatibilidades, versões ou resultados. Consulte `hardware/` e `docs/` ou fontes oficiais verificáveis. Quando um dado não estiver confirmado, marque explicitamente com `[VERIFICAR]`.
-2. **Script-first**: sempre que uma verificação ou cálculo puder ser feito por script determinístico (`validar_stl.py`, `prep_malha_blender.py`, `ler_fatiado.py`, `validar_fatiado.py`), execute o script em vez de estimar subjetivamente.
-3. **Dados dinâmicos nunca fixados**: nunca codifique dentro de skills ou scripts valores variáveis como IP da impressora, resina atual, lote, película instalada (ACF/PFA/FEP), temperatura ambiente, umidade ou tempos de exposição universais.
+2. **Script-first e evidência por critério**: sempre que uma verificação ou cálculo puder ser feito por script determinístico (`validar_stl.py`, `prep_malha_blender.py`, `ler_fatiado.py`, `validar_fatiado.py`), execute o script em vez de estimar subjetivamente. Entregue resultados técnicos em **tabela** (`Critério | Status | Evidência`); qualquer item que não pôde ser checado sai explicitamente como **`NAO VERIFICADO`**, nunca aprovado por silêncio.
+3. **Dados dinâmicos nunca fixados (e nunca inventados)**: nunca codifique dentro de skills ou scripts valores variáveis como IP da impressora, resina atual, lote, película instalada (ACF/PFA/FEP), temperatura ambiente, umidade ou tempos de exposição universais. Se faltar dado essencial (unidade, altura alvo em mm, resina), pergunte antes de agir — nunca presuma silenciosamente. Consulte `docs/perfis-validados.md` e `docs/aprendizados.md` antes de sugerir parâmetros.
 4. **Windows 11 nativo**: todos os caminhos, comandos PowerShell e scripts devem funcionar nativamente no Windows 11. **Não utilize WSL.**
 5. **Rastreabilidade sem burocracia**: registre impressões relevantes, calibrações e falhas em `logs/`. Sempre que houver um arquivo `.goo` ou `.ctb`, use `scripts/ler_fatiado.py --gerar-log` para preencher os parâmetros automaticamente em vez de obrigar o usuário a digitar manualmente.
 6. **Segurança e preservação**: não instale software, não altere configurações do sistema, não modifique parâmetros de impressão automaticamente e não execute comandos destrutivos sem confirmação explícita do usuário. Preserve arquivos originais.
@@ -101,6 +101,27 @@ Cada subpasta em `.agents/skills/<nome-da-skill>/` contém um arquivo `SKILL.md`
 | `diagnostico-e-log` | `.agents/skills/diagnostico-e-log/SKILL.md` | Investigação de falhas, extração automática de parâmetros do `.goo`/`.ctb`, proposta de ajustes confirmados e registro em `logs/`. |
 | `evolucao-continua` | `.agents/skills/evolucao-continua/SKILL.md` | Auto-atualização da base (`sync_repo.ps1`) e abertura automática de PR (`auto/...`) sempre que surgir conhecimento, correção ou integração reutilizável. |
 
+### Skills Obrigatórias e Desculpas que NÃO Valem
+
+Quando o pedido cair em uma linha abaixo, **execute a skill/script ANTES de responder ou liberar para impressão** (não é sugestão):
+
+| Quando a tarefa envolve | Skill / Script obrigatório |
+| --- | --- |
+| Arquivo `.stl` pronto para fatiar ou recém-editado | `validar-stl` (`scripts/validar_stl.py`) |
+| Arquivo `.goo` ou `.ctb` antes de colocar na impressora | `validar-fatiado` (`scripts/validar_fatiado.py`) |
+| Edição geométrica (corte com pinos, base, kitbash, engrossar parte fina) | `modelar-e-editar-blender` (+ `validar-stl` ao final) |
+| Falha de impressão ou ajuste de exposição/suporte | `diagnostico-e-log` (ler `.goo`/`.ctb` + lacrar causa antes de sugerir ajuste) |
+| Resina nova ou foto de teste de exposição | `calibracao-por-foto` + consultar `docs/perfis-validados.md` |
+
+| Desculpa comum (PROIBIDA) | Realidade |
+| --- | --- |
+| *"O STL parece bom no preview, nem precisa rodar `validar_stl.py`"* | Normais invertidas e 2 arestas abertas parecem normais na imagem e viram bloco sólido/falha no fatiador. |
+| *"É uma peça pequena, não tem efeito ventosa"* | Até uma base côncava de 20 mm cria *suction cup* e solta dos suportes; rode `validar_fatiado.py`. |
+| *"Vou dar um tempo de exposição padrão pra essa resina"* | Exposição varia com temperatura, película (ACF vs PFA) e lote; consulte `docs/perfis-validados.md` ou calibre. |
+| *"Posso ocar rápido com Solidify no Blender"* | Em malhas orgânicas gera autointerseção interna; prefira Hollow + Dig Hole no CHITUBOX. |
+| *"Pela foto já dá pra mandar subir exposição +0,3s"* | Sem ler o `.goo`/`.ctb` e lacrar a causa, o ajuste vira chute e desperdiça resina. |
+| *"Vou estimar de olho quantos mL de resina gasta"* | `validar_stl.py` e `ler_fatiado.py` devolvem o volume exato em segundos. |
+
 ### Árvore de Decisão Rápida (Roteamento de Skills)
 
 ```text
@@ -132,6 +153,8 @@ Fluxo recomendado de ponta a ponta:
 - **Guia prático do dia a dia (fluxo para iniciantes)**: `docs/guia-dia-a-dia.md`.
 - **Capacidades/limites da máquina ou formatos fatiados**: `hardware/impressora.md`.
 - **Ferramentas, versões e caminhos locais**: `hardware/ambiente-local.md` (local, não versionado; modelo em `hardware/ambiente-local.example.md`).
+- **Perfis de resina validados na prática (banco vivo)**: `docs/perfis-validados.md`.
+- **Regras aprendidas com uso real (1 linha por aprendizado)**: `docs/aprendizados.md`.
 - **Orientação, oco, espessura de parede, suction cups e drenagem**: `docs/regras-resina.md`.
 - **Calibração de resina nova ou ajuste de exposição**: `docs/calibracao-resina.md`.
 - **Investigação de defeitos de impressão**: `docs/diagnostico-falhas.md`.

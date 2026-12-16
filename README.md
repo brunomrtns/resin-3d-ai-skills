@@ -55,7 +55,7 @@ Na raiz do repositório, abra o PowerShell e execute:
 │       ├── diagnostico-e-log/
 │       └── evolucao-continua/
 ├── hardware/                              # Especificações do hardware (impressora.md) e modelo local (ambiente-local.example.md)
-├── docs/                                  # Base técnica: regras de resina, calibração e diagnóstico de falhas
+├── docs/                                  # Base técnica: regras, calibração, diagnóstico, perfis validados e aprendizados
 ├── scripts/                               # Automação determinística (STL, Blender headless, .goo/.ctb, UVtools, setup)
 ├── tests/                                 # Testes automatizados pytest (STL, .goo, .ctb, UVtools mock, Blender CLI)
 ├── mcps/                                  # Avaliação técnica, setup do Blender MCP e template .mcp.json

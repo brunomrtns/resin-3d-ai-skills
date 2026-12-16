@@ -28,8 +28,10 @@ O script:
 
 ### Quando acionar proativamente (sem esperar o usuário pedir)
 Sempre que, durante o atendimento de qualquer pedido, surgir algo **reutilizável** que ainda não esteja coberto pelo repositório:
-- **Perfil/parâmetro validado**: resina nova ou combinação resina + temperatura + película que imprimiu bem (ou falha importante registrada em `logs/`).
-- **Solução real de problema**: correção de erro no Windows 11, Blender, CHITUBOX, UVtools, Python ou na Saturn 3 Ultra.
+- **Perfil/parâmetro validado**: resina nova ou combinação resina + temperatura + película que imprimiu bem → registrar em `docs/perfis-validados.md` (com link para o log em `logs/`).
+- **Regra aprendida em 1 frase**: correção ditada pelo usuário ou erro que não deve se repetir → registrar em `docs/aprendizados.md` seguindo duas travas:
+  1. **Menor alcance**: registre exatamente para o escopo comprovado (ex.: *"Resina X abaixo de 20 °C"*), sem generalizar para *"toda resina"*.
+  2. **Checagem de reincidência**: antes de adicionar, confira se já existe regra parecida em `docs/aprendizados.md`. Se já existia e o erro se repetiu, sinalize **reincidência** e mova/reforce a regra diretamente na skill correspondente.
 - **Nova automação ou integração**: novo script, flag útil, comando descoberto ou melhoria clara em alguma skill/documentação.
 
 ### Quando NÃO abrir PR (anti-ruído)
