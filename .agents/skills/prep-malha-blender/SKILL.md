@@ -13,7 +13,7 @@ Esta skill prepara e repara modelos 3D no Blender antes do fatiamento em resina 
 
 Antes de iniciar, confirme com o usuário:
 
-1. **Caminho do arquivo de entrada** (`.stl`, `.obj`, `.fbx`, `.ply`, `.blend`) e caminho de saída (`<nome>_preparado.stl`).
+1. **Caminho do arquivo de entrada** (`.stl`, `.obj`, `.fbx`, `.ply`, `.glb`, `.gltf`, `.blend`) e caminho de saída (`<nome>_preparado.stl`).
 2. **Unidade física assumida pelo arquivo** (`mm`, `cm`, `m` ou `in`) e, se aplicável, **altura-alvo em Z (mm)**.
 3. **Limites do hardware atual**: consulte `hardware/impressora.md` (não fixe dimensões de máquina aqui) e `hardware/ambiente-local.md` (se existir) para o caminho do executável do Blender no Windows 11.
 
@@ -44,12 +44,14 @@ blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.
 blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.obj" "C:\Modelos\peca_preparada.stl" --unit cm --target-height-mm 85 --repair --json
 ```
 
-### Preview Visual em 2 Ângulos (opcional, ótimo para o agente "ver" a peça)
-Antes de sugerir orientação ou posição de suportes, gere 2 PNGs padronizados (3/4 frontal e traseiro) via Blender Cycles CPU:
+### Preview Visual em 2 ou 4 Ângulos (ótimo para o agente "ver" a peça e *overhangs*)
+Antes de sugerir orientação ou posição de suportes, gere 2 PNGs padronizados (3/4 frontal e traseiro) ou 4 PNGs (`--views 4`, incluindo perfil lateral e vista inferior de *overhangs*) via Blender Cycles CPU:
 
 ```powershell
-blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews" --json
+blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews" --views 4 --json
 ```
+
+> **Precisa editar a peça** (cortar com pinos/encaixes, criar base, engrossar partes finas ou fazer kitbash)? Use a skill `modelar-e-editar-blender`.
 
 O script executa automaticamente:
 - Limpeza da cena padrão e configuração de unidades métricas em milímetros (`Unit Scale: 0.001`).

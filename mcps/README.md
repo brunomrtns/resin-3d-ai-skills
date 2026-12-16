@@ -56,13 +56,14 @@
 
 ## 2. Integrações Recomendadas para o Fluxo de Resina (Ordem de Prioridade)
 
-### 2.1 Blender MCP (`ahujasid/blender-mcp` / PyPI `mcp-for-blender`)
+### 2.1 Blender MCP (`ahujasid/blender-mcp` / PyPI `blender-mcp`)
 
 - **URL verificada**: https://github.com/ahujasid/blender-mcp
-- **Por que priorizar**: Alinha-se diretamente ao fluxo de reparo de malhas e escala (`.agents/skills/prep-malha-blender/SKILL.md` e `scripts/prep_malha_blender.py`).
+- **Guia de setup pronto**: [`mcps/blender-mcp-setup.md`](blender-mcp-setup.md) + template [`mcps/mcp.blender.example.json`](mcp.blender.example.json).
+- **Por que priorizar**: Habilita edição interativa, corte com pinos/encaixes (*keying*), criação de bases, kitbashing e comparação visual via screenshots na skill `.agents/skills/modelar-e-editar-blender/SKILL.md`, complementando o fluxo headless de `prep-malha-blender`.
 - **Requisitos confirmados**:
-  - Blender `3.0+` (ex.: Blender `4.2 LTS`), Python `3.10+` e `uv` / `uvx`.
-- **Observação sobre o ambiente local**: confira em `hardware/ambiente-local.md` (não versionado) se já existem scripts locais `blender_mcp.py` em `%APPDATA%\Blender Foundation\Blender\4.2\scripts\` antes de rodar `uvx mcp-for-blender setup` `[VERIFICAR]`.
+  - Blender `3.0+` (ex.: Blender `4.2 LTS`), Python `3.10+` (`--python 3.11` gerenciado pelo `uvx`) e `uv` / `uvx`.
+- **Observação sobre o ambiente local**: confira em `hardware/ambiente-local.md` (não versionado) se já existem scripts locais `blender_mcp.py` em `%APPDATA%\Blender Foundation\Blender\4.2\scripts\` antes de instalar o addon `[VERIFICAR]`.
 
 ### 2.2 Validação Determinística de Malhas e Fatiados (MCP Local Próprio em Python + `trimesh` + `UVtools`)
 

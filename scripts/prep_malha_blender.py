@@ -47,7 +47,7 @@ UNIT_TO_MM: dict[str, float] = {
     "in": 25.4,
 }
 
-SUPPORTED_INPUT_EXTS = {".stl", ".obj", ".fbx", ".blend", ".ply"}
+SUPPORTED_INPUT_EXTS = {".stl", ".obj", ".fbx", ".blend", ".ply", ".glb", ".gltf"}
 
 
 def extract_script_argv(raw_argv: list[str] | None = None) -> list[str]:
@@ -66,7 +66,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "antes da validação com scripts/validar_stl.py e fatiamento em resina."
         ),
     )
-    parser.add_argument("entrada", type=str, help="Caminho do arquivo 3D de entrada (.stl, .obj, .fbx, .ply, .blend).")
+    parser.add_argument(
+        "entrada",
+        type=str,
+        help="Caminho do arquivo 3D de entrada (.stl, .obj, .fbx, .ply, .glb, .gltf, .blend).",
+    )
     parser.add_argument("saida", type=str, help="Caminho do arquivo .stl de saída (nunca sobrescreve a entrada).")
     parser.add_argument(
         "--unit",
@@ -188,6 +192,8 @@ def _import_model(bpy: Any, input_path: Path) -> None:
             bpy.ops.wm.ply_import(filepath=path_str)
         else:
             bpy.ops.import_mesh.ply(filepath=path_str)
+    elif ext in (".glb", ".gltf"):
+        bpy.ops.import_scene.gltf(filepath=path_str)
     elif ext == ".blend":
         with bpy.data.libraries.load(path_str, link=False) as (data_from, data_to):
             data_to.objects = list(data_from.objects)

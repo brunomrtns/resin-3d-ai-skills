@@ -46,17 +46,19 @@ Na raiz do repositório, abra o PowerShell e execute:
 ├── pyproject.toml                         # Dependências Python (trimesh, numpy) e config pytest
 ├── .gitignore                             # Ignora arquivos 3D pesados, .venv, segredos e hardware/ambiente-local.md
 ├── .agents/
-│   └── skills/                            # Agent Skills auto-descobertas (SKILL.md)
+│   └── skills/                            # Agent Skills auto-descobertas (SKILL.md + references/)
+│       ├── modelar-e-editar-blender/      # Edição/corte/bases via Blender MCP + references/ sob demanda
 │       ├── prep-malha-blender/
 │       ├── validar-stl/
 │       ├── validar-fatiado/
 │       ├── calibracao-por-foto/
-│       └── diagnostico-e-log/
+│       ├── diagnostico-e-log/
+│       └── evolucao-continua/
 ├── hardware/                              # Especificações do hardware (impressora.md) e modelo local (ambiente-local.example.md)
 ├── docs/                                  # Base técnica: regras de resina, calibração e diagnóstico de falhas
 ├── scripts/                               # Automação determinística (STL, Blender headless, .goo/.ctb, UVtools, setup)
-├── tests/                                 # Testes automatizados pytest (STL, .goo, .ctb, UVtools mock)
-├── mcps/                                  # Avaliação técnica e roadmap de integrações MCP futuras
+├── tests/                                 # Testes automatizados pytest (STL, .goo, .ctb, UVtools mock, Blender CLI)
+├── mcps/                                  # Avaliação técnica, setup do Blender MCP e template .mcp.json
 └── logs/                                  # Template rápido e registros históricos de impressões/calibrações
 ```
 
@@ -69,6 +71,7 @@ Na raiz do repositório, abra o PowerShell e execute:
 
 | Skill | Arquivo | Exemplo de pedido ao agente |
 | --- | --- | --- |
+| `modelar-e-editar-blender` | [`.agents/skills/modelar-e-editar-blender/SKILL.md`](.agents/skills/modelar-e-editar-blender/SKILL.md) | *"Corte `C:\Modelos\estatua.stl` na cintura com pino de encaixe (0,25 mm de folga) e crie uma base chanfrada de 50 mm."* |
 | `prep-malha-blender` | [`.agents/skills/prep-malha-blender/SKILL.md`](.agents/skills/prep-malha-blender/SKILL.md) | *"Repare a malha de `C:\Modelos\peca.stl` e deixe com 90 mm de altura antes de validar."* |
 | `validar-stl` | [`.agents/skills/validar-stl/SKILL.md`](.agents/skills/validar-stl/SKILL.md) | *"Valide `C:\Modelos\peca.stl` para ver se está estanque e cabe na Saturn 3 Ultra."* |
 | `validar-fatiado` | [`.agents/skills/validar-fatiado/SKILL.md`](.agents/skills/validar-fatiado/SKILL.md) | *"Confira `C:\Fatiados\peca.goo` no UVtools pra ver se tem ilha ou suction cup antes de imprimir."* |
@@ -86,8 +89,8 @@ Na raiz do repositório, abra o PowerShell e execute:
 | [`scripts/setup_env.ps1`](scripts/setup_env.ps1) | Cria `.venv`, instala `trimesh`, `numpy`, `pymeshfix`, `manifold3d`, `rtree` e checa/instala `UVtoolsCmd`. | PowerShell + `uv` ou Python 3.12+ | `0` OK |
 | [`scripts/validar_stl.py`](scripts/validar_stl.py) | Valida integridade de `.stl` (`watertight`, bordas, `non-manifold`, normais, corpos, dimensões, volume em mL, envelope e espessura mínima opcional via `--check-thickness`). | Python 3.12+, `trimesh`, `numpy` (`rtree` p/ espessura) | `0` OK · `1` problemas críticos · `2` erro de arquivo · `3` dep. ausente |
 | [`scripts/reparar_stl.py`](scripts/reparar_stl.py) | Reparo pesado em Python (`PyMeshFix` + `manifold3d`) preservando sub-partes, removendo ruído solto, com escala e oco/dreno opcional em peças geométricas leves. | Python 3.12+, `trimesh`, `pymeshfix`, `manifold3d` | `0` watertight · `1` não-watertight · `2` erro entrada · `3` dep. ausente |
-| [`scripts/prep_malha_blender.py`](scripts/prep_malha_blender.py) | Script Blender headless para importar, ajustar unidade/altura, aplicar escalas, fazer reparo topológico conservador e exportar STL binário sem sobrescrever o original. | Blender 4.2+ (`bpy`) | `0` OK · `1` arestas restantes · `2` erro entrada · `3` fora do Blender |
-| [`scripts/render_preview.py`](scripts/render_preview.py) | Gera 2 PNGs padronizados (3/4 frontal e 3/4 traseiro, Cycles CPU) de qualquer STL/OBJ para o usuário ou o agente inspecionar visualmente orientação e suportes. | Blender 4.2+ (`bpy`) | `0` OK · `2` erro entrada · `3` fora do Blender |
+| [`scripts/prep_malha_blender.py`](scripts/prep_malha_blender.py) | Script Blender headless para importar (`.stl`/`.obj`/`.fbx`/`.ply`/`.glb`/`.gltf`/`.blend`), ajustar unidade/altura, aplicar escalas, fazer reparo topológico conservador e exportar STL binário sem sobrescrever o original. | Blender 4.2+ (`bpy`) | `0` OK · `1` arestas restantes · `2` erro entrada · `3` fora do Blender |
+| [`scripts/render_preview.py`](scripts/render_preview.py) | Gera 2 ou 4 PNGs padronizados (`--views 4`: 3/4 frontal, 3/4 traseiro, perfil lateral e vista inferior de *overhangs*, Cycles CPU) de qualquer STL/OBJ/GLB. | Blender 4.2+ (`bpy`) | `0` OK · `2` erro entrada · `3` fora do Blender |
 | [`scripts/ler_fatiado.py`](scripts/ler_fatiado.py) | Lê cabeçalhos binários de **`.goo` (V3.0)** e **`.ctb` (v2–v5)** sem dependências externas e gera logs preenchidos automaticamente (`--gerar-log`). | Python 3.12+ (stdlib) | `0` OK · `2` erro de arquivo/formato |
 | [`scripts/validar_fatiado.py`](scripts/validar_fatiado.py) | Valida `.goo`/`.ctb` via **`UVtoolsCmd`** (ilhas, *suction cups*, *resin traps*) com `--auto-repair` opcional (`OperationRepairLayers`). | Python 3.12+ + `UVtoolsCmd` | `0` OK · `1` problemas críticos · `2` erro entrada · `3` UVtools ausente |
 

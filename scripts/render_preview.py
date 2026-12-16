@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Gerador de preview padronizado em 2 ângulos via Blender headless (Windows 11 nativo, Cycles CPU).
+Gerador de preview padronizado em 2 ou 4 ângulos via Blender headless (Windows 11 nativo, Cycles CPU).
 
 Permite que o usuário ou o agente de IA inspecione visualmente qualquer arquivo
-.stl / .obj / .ply / .glb / .fbx (3/4 frontal e 3/4 traseiro) antes de decidir
-orientação, suportes ou confirmar o resultado de um reparo de malha.
+.stl / .obj / .ply / .glb / .fbx (3/4 frontal, 3/4 traseiro e, com --views 4,
+perfil lateral e vista inferior de overhangs) antes de decidir orientação,
+suportes ou confirmar o resultado de um reparo/edição de malha.
 
 Uso via PowerShell no Windows 11:
   blender --background --python scripts\\render_preview.py -- "C:\\Modelos\\peca.stl" --out-dir "C:\\Temp\\previews"
+  blender --background --python scripts\\render_preview.py -- "C:\\Modelos\\peca.stl" --out-dir "C:\\Temp\\previews" --views 4 --json
   blender --background --python scripts\\render_preview.py -- "C:\\Modelos\\peca.stl" --out1 frente.png --out2 tras.png --res 640 --json
 
 Códigos de saída:
@@ -58,6 +60,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--out1", type=str, default=None, help="Caminho explícito do PNG da vista 3/4 frontal.")
     parser.add_argument("--out2", type=str, default=None, help="Caminho explícito do PNG da vista 3/4 traseira.")
+    parser.add_argument(
+        "--views",
+        type=int,
+        choices=[2, 4],
+        default=2,
+        help="Número de vistas padronizadas: 2 (frente/trás) ou 4 (+ perfil lateral e vista inferior para overhangs).",
+    )
     parser.add_argument("--res", type=int, default=640, help="Resolução quadrada em pixels (padrão: 640).")
     parser.add_argument("--samples", type=int, default=24, help="Amostras Cycles CPU (padrão: 24; rápido e limpo com denoiser).")
     parser.add_argument("--json", action="store_true", dest="output_json", help="Emite saída em JSON.")
@@ -77,6 +86,10 @@ def _emit(payload: dict[str, Any], as_json: bool) -> None:
     print(f"Modelo  : {payload['input_file']}")
     print(f"Frente  : {payload['outputs']['front_3_4']}")
     print(f"Traseira: {payload['outputs']['back_3_4']}")
+    if "side_profile" in payload["outputs"]:
+        print(f"Perfil  : {payload['outputs']['side_profile']}")
+    if "bottom_overhangs" in payload["outputs"]:
+        print(f"Inferior: {payload['outputs']['bottom_overhangs']}")
     print("=" * 72)
 
 
@@ -142,16 +155,26 @@ def run_render(args: argparse.Namespace) -> int:
         )
         return EXIT_INPUT_ERROR
 
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else input_path.parent
     if args.out1 and args.out2:
         out1 = Path(args.out1).resolve()
         out2 = Path(args.out2).resolve()
     else:
-        out_dir = Path(args.out_dir).resolve() if args.out_dir else input_path.parent
         out1 = out_dir / f"{input_path.stem}_preview_frente.png"
         out2 = out_dir / f"{input_path.stem}_preview_tras.png"
 
-    out1.parent.mkdir(parents=True, exist_ok=True)
-    out2.parent.mkdir(parents=True, exist_ok=True)
+    view_specs: list[tuple[str, float, float, Path]] = [
+        ("front_3_4", 35.0, 25.0, out1),
+        ("back_3_4", 145.0, 18.0, out2),
+    ]
+    if args.views == 4:
+        out3 = out_dir / f"{input_path.stem}_preview_perfil.png"
+        out4 = out_dir / f"{input_path.stem}_preview_inferior.png"
+        view_specs.append(("side_profile", 90.0, 12.0, out3))
+        view_specs.append(("bottom_overhangs", 35.0, -35.0, out4))
+
+    for _, _, _, out_path in view_specs:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     objs = _import_mesh(bpy, input_path)
@@ -236,7 +259,8 @@ def run_render(args: argparse.Namespace) -> int:
     sc.render.image_settings.color_mode = "RGB"
 
     radius = 3.4
-    for azim_deg, elev_deg, out_file in ((35, 25, out1), (145, 18, out2)):
+    outputs: dict[str, str] = {}
+    for key, azim_deg, elev_deg, out_file in view_specs:
         az = math.radians(azim_deg)
         el = math.radians(elev_deg)
         cam.location = target + radius * Vector(
@@ -244,16 +268,15 @@ def run_render(args: argparse.Namespace) -> int:
         )
         sc.render.filepath = str(out_file)
         bpy.ops.render.render(write_still=True)
+        outputs[key] = str(out_file)
 
     payload = {
         "status": "ok",
         "blender_version": bpy.app.version_string,
         "input_file": str(input_path),
         "resolution": int(args.res),
-        "outputs": {
-            "front_3_4": str(out1),
-            "back_3_4": str(out2),
-        },
+        "views": int(args.views),
+        "outputs": outputs,
         "exit_code": EXIT_OK,
     }
     _emit(payload, args.output_json)

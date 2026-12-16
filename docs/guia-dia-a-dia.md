@@ -44,9 +44,10 @@ flowchart LR
 
 ## Os 6 Passos do Dia a Dia
 
-### 1. Conseguir o arquivo 3D (`.stl` / `.obj`) — *Você*
-- Baixe de sites como Cults3D, MyMiniFactory, Thingiverse ou Printables.
+### 1. Conseguir ou editar o arquivo 3D (`.stl` / `.obj` / `.glb`) — *Você ou Antigravity*
+- **Baixar pronto**: Cults3D, MyMiniFactory, Thingiverse, Printables ou Sketchfab (inclusive `.glb`).
 - **Atalho de ouro**: modelos marcados como **"pre-supported"** já vêm inclinados e com suportes prontos (pula quase todo o passo 3).
+- **Cortar, criar base ou customizar no Blender (opcional)**: conecte o Blender MCP ([`mcps/blender-mcp-setup.md`](../mcps/blender-mcp-setup.md)) e peça na skill `modelar-e-editar-blender`.
 
 ### 2. Checar erros, reparar a malha e ver o preview — *100% Antigravity*
 Mande no chat:
@@ -101,9 +102,10 @@ Envie o `.goo` aprovado via **Wi-Fi direto do CHITUBOX** (*Network Sending*) ou 
 
 | Situação | Copie e cole no chat |
 | :--- | :--- |
-| **Acabei de baixar um STL** | *"Valida `C:\Downloads\peca.stl` pra Saturn 3 Ultra, vê se tem parte fina e gera preview."* |
+| **Acabei de baixar um STL** | *"Valida `C:\Downloads\peca.stl` pra Saturn 3 Ultra, vê se tem parte fina e gera preview em 4 ângulos."* |
 | **STL com erro ou fora de escala** | *"Repara `C:\Downloads\peca.stl` e deixa com 90 mm de altura."* |
-| **Dúvida de como orientar/ocar** | *"Olhando o preview dessa peça, qual ângulo você sugere e devo ocar ou deixar maciça?"* |
+| **Cortar peça grande / fazer base / engrossar parte fina** | *"Corta `C:\Downloads\estatua.stl` em 2 partes com pino de encaixe (folga 0,25 mm) no Blender e valida os STLs."* |
+| **Dúvida de como orientar/ocar** | *"Olhando o preview de 4 ângulos dessa peça, qual inclinação você sugere e devo ocar ou deixar maciça?"* |
 | **Acabei de fatiar (`.goo` / `.ctb`)** | *"Checa `C:\Fatiados\peca.goo` no UVtools e já auto-repara ilhas se tiver."* |
 | **Resina nova** | *"Comprei a resina [Marca/Cor], qual perfil pronto eu uso?"* |
 | **Imprimi (sucesso ou falha)** | *(mande foto se falhou)* *"Imprimi `C:\Fatiados\peca.goo` na resina [Marca/Cor]: [deu bom / o que aconteceu]."* |

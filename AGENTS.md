@@ -69,9 +69,9 @@ Consulte `hardware/ambiente-local.md` (se existir localmente; caso contrário, u
 # 1a. Reparo pesado rápido em Python (PyMeshFix + manifold3d, sem abrir Blender)
 .\.venv\Scripts\python.exe scripts\reparar_stl.py "C:\Modelos\peca.stl" "C:\Modelos\peca_reparada.stl"
 
-# 1b. Preparo/reparo conservador no Blender (headless) + preview visual em 2 ângulos
+# 1b. Preparo/reparo conservador no Blender (headless, aceita STL/OBJ/FBX/PLY/GLB/BLEND) + preview visual (2 ou 4 ângulos)
 blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.stl" "C:\Modelos\peca_preparada.stl" --repair
-blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews"
+blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews" --views 4
 
 # 2. Validação geométrica pré-fatiamento (.stl) + espessura mínima (raycast)
 .\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca_preparada.stl" --build-volume 218.88,122.88,260 --check-thickness
@@ -93,20 +93,37 @@ Cada subpasta em `.agents/skills/<nome-da-skill>/` contém um arquivo `SKILL.md`
 
 | Skill | Arquivo | Quando usar |
 | --- | --- | --- |
-| `prep-malha-blender` | `.agents/skills/prep-malha-blender/SKILL.md` | Importação, escala e reparo conservador de malha via `scripts/prep_malha_blender.py` (com recomendação de ocar/furar no CHITUBOX para peças orgânicas). |
+| `modelar-e-editar-blender` | `.agents/skills/modelar-e-editar-blender/SKILL.md` | Editar, cortar peças grandes com pinos/encaixes (*keying*), criar bases, fazer kitbashing, engrossar partes finas ou modelar a partir de referência via Blender MCP / `bpy` (detalhes sob demanda em `references/`). |
+| `prep-malha-blender` | `.agents/skills/prep-malha-blender/SKILL.md` | Importação (`.stl`/`.obj`/`.glb`/`.fbx`/`.blend`), escala e reparo conservador headless via `scripts/prep_malha_blender.py` (com recomendação de ocar/furar no CHITUBOX para peças orgânicas). |
 | `validar-stl` | `.agents/skills/validar-stl/SKILL.md` | Validação geométrica determinística de arquivos `.stl` via `scripts/validar_stl.py` antes do fatiamento. |
 | `validar-fatiado` | `.agents/skills/validar-fatiado/SKILL.md` | Inspeção pós-fatiamento de `.goo`/`.ctb` (cabeçalho + ilhas, *suction cups* e *resin traps* via `UVtoolsCmd`). |
 | `calibracao-por-foto` | `.agents/skills/calibracao-por-foto/SKILL.md` | Fluxo rápido para iniciantes calibrarem exposição de resina via perfil pronto ou teste único UVtools + foto do celular. |
 | `diagnostico-e-log` | `.agents/skills/diagnostico-e-log/SKILL.md` | Investigação de falhas, extração automática de parâmetros do `.goo`/`.ctb`, proposta de ajustes confirmados e registro em `logs/`. |
 | `evolucao-continua` | `.agents/skills/evolucao-continua/SKILL.md` | Auto-atualização da base (`sync_repo.ps1`) e abertura automática de PR (`auto/...`) sempre que surgir conhecimento, correção ou integração reutilizável. |
 
+### Árvore de Decisão Rápida (Roteamento de Skills)
+
+```text
+O usuário quer modificar a geometria (cortar com pinos, base, kitbash, engrossar parte fina, modelar de foto)?
+  -> modelar-e-editar-blender (Blender MCP ou bpy + references/) -> validar-stl
+O usuário já tem o arquivo 3D e quer apenas reparar/escalar/converter (.stl/.obj/.glb/.fbx/.blend)?
+  -> prep-malha-blender (ou scripts/reparar_stl.py) -> validar-stl
+O usuário já fatiou (.goo/.ctb) e quer checar antes de imprimir?
+  -> validar-fatiado (UVtoolsCmd)
+O usuário abriu resina nova ou imprimiu teste de exposição?
+  -> calibracao-por-foto
+A impressão terminou (sucesso ou falha)?
+  -> diagnostico-e-log (com scripts/ler_fatiado.py --gerar-log)
+```
+
 Fluxo recomendado de ponta a ponta:
 
-1. Preparar/reparar modelo (`prep-malha-blender`) → exportar `.stl`.
-2. Validar malha (`validar-stl`) → aprovar ou retornar para correção.
-3. Fatiar no CHITUBOX (aplicando orientação, oco/furos e suportes conforme `docs/regras-resina.md`).
-4. **Validar fatiado (`validar-fatiado`)** → detectar ilhas, *suction cups* e *resin traps* no `.goo`/`.ctb` antes de imprimir.
-5. Após imprimir ou calibrar, registrar resultado com atrito mínimo (`calibracao-por-foto` / `diagnostico-e-log` + `scripts/ler_fatiado.py --gerar-log`).
+1. *(Opcional)* Editar/cortar/criar base ou modelar no Blender (`modelar-e-editar-blender`).
+2. Preparar/reparar modelo (`prep-malha-blender`) → exportar `.stl`.
+3. Validar malha (`validar-stl`) → aprovar ou retornar para correção.
+4. Fatiar no CHITUBOX (aplicando orientação, oco/furos e suportes conforme `docs/regras-resina.md`).
+5. **Validar fatiado (`validar-fatiado`)** → detectar ilhas, *suction cups* e *resin traps* no `.goo`/`.ctb` antes de imprimir.
+6. Após imprimir ou calibrar, registrar resultado com atrito mínimo (`calibracao-por-foto` / `diagnostico-e-log` + `scripts/ler_fatiado.py --gerar-log`).
 
 ---
 
@@ -118,7 +135,7 @@ Fluxo recomendado de ponta a ponta:
 - **Orientação, oco, espessura de parede, suction cups e drenagem**: `docs/regras-resina.md`.
 - **Calibração de resina nova ou ajuste de exposição**: `docs/calibracao-resina.md`.
 - **Investigação de defeitos de impressão**: `docs/diagnostico-falhas.md`.
-- **Integrações MCP futuras**: `mcps/README.md`.
+- **Integrações MCP e setup do Blender MCP**: `mcps/README.md`, `mcps/blender-mcp-setup.md` e `mcps/mcp.blender.example.json`.
 
 ---
 
