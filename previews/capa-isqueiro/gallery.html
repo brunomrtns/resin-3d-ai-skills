@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prévia — Capa de isqueiro: antes × depois</title>
+<style>
+  body { margin: 0; background: #16161a; color: #e8e8ee; font-family: Segoe UI, system-ui, sans-serif; }
+  header { padding: 20px 24px 4px; }
+  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+  h2 { margin: 26px 24px 0; font-size: 16px; font-weight: 600; }
+  h2 small { font-weight: 400; color: #a8a8b8; font-size: 12px; }
+  .sub { margin: 4px 0 0; color: #a8a8b8; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding: 12px 24px 8px; }
+  figure { margin: 0; background: #222228; border: 1px solid #33333d; border-radius: 10px; overflow: hidden; }
+  img { display: block; width: 100%; height: 300px; object-fit: contain; background: #6b6b73; }
+  figcaption { padding: 9px 12px; font-size: 12.5px; color: #d0d0dc; }
+  figcaption b { color: #fff; }
+  .ok { color: #7fe08a; font-weight: 600; }
+  ul { margin: 8px 24px 28px; padding-left: 20px; font-size: 13px; color: #c8c8d4; line-height: 1.55; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Capa de isqueiro BIC — <span style="color:#7fe08a">LISO</span> × original com o rosto</h1>
+  <p class="sub">Modelo: 29,301 × 18,796 × 71,200 mm · paredes ~2,25 mm · base com furo de apoio · abertura oval no topo · gravação interna “MPS” preservada</p>
+</header>
+
+<h2>Depois — <code>Scream_Bic_Sleeve_2_LISO.stl</code> <small>(superfície lisa, sem rosto, malha reconstruída sem autointerseções; original preservado)</small></h2>
+<div class="grid">
+  <figure><img src="depois_01_frente.jpg" alt="Depois - frente"><figcaption><b>Frente</b> — lisa, sem olhos, nariz ou boca</figcaption></figure>
+  <figure><img src="depois_04_iso.jpg" alt="Depois - isométrica"><figcaption><b>Isométrica</b> — tubo contínuo</figcaption></figure>
+  <figure><img src="depois_02_lado.jpg" alt="Depois - lado"><figcaption><b>Lado direito</b> — perfil inalterado</figcaption></figure>
+  <figure><img src="depois_03_topo.jpg" alt="Depois - topo"><figcaption><b>Topo</b> — abertura oval preservada</figcaption></figure>
+  <figure><img src="depois_05_tras.jpg" alt="Depois - trás"><figcaption><b>Trás</b> — inalterado</figcaption></figure>
+</div>
+<ul>
+  <li><span class="ok">✓</span> Malha fechada: 0 arestas de borda, 0 arestas non-manifold, 0 faces degeneradas, 1 componente</li>
+  <li><span class="ok">✓</span> <b>0 autointerseções</b> entre triângulos (checagem determinística embutida em <code>scripts/validar_stl.py</code>, saída 0)</li>
+  <li><span class="ok">✓</span> Dimensões: 29,301 × 18,796 × 71,200 mm (bbox −14,65..14,65 / −9,398..9,398 / 0..71,2 mm)</li>
+  <li><span class="ok">✓</span> Corte/abertura oval, base, furo inferior, cavidade interna e gravação interna “MPS” intactos</li>
+  <li>Volume: 9.648,61 → 10.273,06 mm³ (+624,44 mm³ = material reposto onde havia os recortes)</li>
+  <li>Triângulos: 25.502 → 23.650 (11.825 vértices)</li>
+</ul>
+
+<h2>Corte interno — <code>Scream_Bic_Sleeve_2_LISO.stl</code> <small>(nova malha; gravação estilizada “MPS” no fundo traseiro interno preservada)</small></h2>
+<div class="grid">
+  <figure><img src="depois_corte_frente.jpg" alt="Corte frontal"><figcaption><b>Corte frontal</b> — cavidade e gravação na parede interna traseira</figcaption></figure>
+  <figure><img src="depois_corte_fundo_zoom.jpg" alt="Zoom da gravação interna"><figcaption><b>Zoom do fundo interno</b> — gravação “MPS” preservada</figcaption></figure>
+  <figure><img src="depois_corte_iso.jpg" alt="Corte isométrico"><figcaption><b>Isométrica do corte</b> — espessura de parede e fundo</figcaption></figure>
+</div>
+
+<h2>Antes — <code>Scream_Bic_Sleeve_2.stl</code> <small>(original, intocado)</small></h2>
+<div class="grid">
+  <figure><img src="01_frente.jpg" alt="Antes - frente"><figcaption><b>Frente</b> — máscara do Ghostface</figcaption></figure>
+  <figure><img src="04_iso.jpg" alt="Antes - isométrica"><figcaption><b>Isométrica</b></figcaption></figure>
+  <figure><img src="02_lado.jpg" alt="Antes - lado"><figcaption><b>Lado direito</b></figcaption></figure>
+  <figure><img src="03_topo.jpg" alt="Antes - topo"><figcaption><b>Topo</b></figcaption></figure>
+  <figure><img src="05_tras.jpg" alt="Antes - trás"><figcaption><b>Trás</b></figcaption></figure>
+</div>
+</body>
+</html>

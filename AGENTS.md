@@ -66,6 +66,10 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
    - **Atualização Constante (Regra #0)**: toda sessão começa sincronizando com `origin/main` (`.\scripts\sync_repo.ps1`) **antes** de pesquisar ou agir, resolvendo eventuais conflitos locais em vez de pular o pull.
    - **Commit e push direto na `main` (pré-aprovado pelo dono)**: sempre que a sessão alterar o projeto ou descobrir algo reutilizável (solução de erro, script, melhoria de skill, aprendizado em `docs/aprendizados.md` ou perfil em `docs/perfis-validados.md`), siga `.agents/skills/evolucao-continua/SKILL.md` para **commitar e dar `git push origin main` diretamente na `main`**, após rodar `pytest` (quando tocar em `scripts/`) e sanitizar dados pessoais.
    - **Proibido**: `git push --force`, apagar histórico existente, criar branches paralelas/PRs ou commitar dados sensíveis/arquivos 3D pesados.
+9. **Lembrete obrigatório de perfil do CHITUBOX antes de fatiar/imprimir (pedido explícito do usuário)**: sempre que o usuário mencionar que vai mandar um arquivo para impressão ou fatiar uma peça na Saturn 3 Ultra, **lembre-o explicitamente** de conferir qual perfil está ativo no CHITUBOX:
+   - **`Ceramic Grey - CHAVEIROS NA MESA (Base 18s)`** → usar **apenas** para chaveiros chapados direto na mesa (`0°`, sem suporte, com micro-chanfro de `0,4 mm` na base).
+   - **`Ceramic Grey - PECAS COM SUPORTE (Base 26s)`** → usar para miniaturas, estatuetas, M4 18× ou qualquer peça impressa sobre raft e suportes.
+10. **Zero autointerseções (obrigatório antes do fatiamento)**: toda malha STL deve ser validada com `scripts/validar_stl.py`, que já executa checagem determinística embutida de autointerseções entre triângulos (`geometry.self_intersections`). Qualquer par de faces que se cruza reprova a malha (saída `1`); a IA deve corrigir a causa (não apenas mascarar no fatiador) e revalidar até `pairs = 0` com saída `0`. Não use `--skip-self-intersections` para aprovar peça destinada à impressão.
 
 ---
 
@@ -102,7 +106,7 @@ blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_prep
 .\.venv\Scripts\python.exe scripts\ler_fatiado.py "C:\Fatiados\peca.goo" --gerar-log --resina "Elegoo Standard Cinza" --resultado "Sucesso"
 ```
 
-Se uma dependência faltar (`trimesh`, `bpy` ou `UVtoolsCmd`), os scripts retornam código de saída `3` e instruem exatamente como resolver. Nunca simule a saída de um script.
+Se uma dependência faltar (`trimesh`, `bpy` ou `UVtoolsCmd`), os scripts retornam código de saída `3` e instruem exatamente como resolver. Nunca simule a saída de um script. Por padrão o `validar_stl.py` também executa a checagem de autointerseções e reprova (saída `1`) se houver qualquer par de triângulos que se cruza; use `--skip-self-intersections` apenas em diagnóstico rápido, nunca para aprovar uma peça de impressão.
 
 ---
 
@@ -114,7 +118,7 @@ Cada subpasta em `.agents/skills/<nome-da-skill>/` contém um arquivo `SKILL.md`
 | --- | --- | --- |
 | `modelar-e-editar-blender` | `.agents/skills/modelar-e-editar-blender/SKILL.md` | Editar, cortar peças grandes com pinos/encaixes (*keying*), criar bases, fazer kitbashing, engrossar partes finas ou modelar a partir de referência via Blender MCP / `bpy` (detalhes sob demanda em `references/`). |
 | `prep-malha-blender` | `.agents/skills/prep-malha-blender/SKILL.md` | Importação (`.stl`/`.obj`/`.glb`/`.fbx`/`.blend`), escala e reparo conservador headless via `scripts/prep_malha_blender.py` (com recomendação de ocar/furar no CHITUBOX para peças orgânicas). |
-| `validar-stl` | `.agents/skills/validar-stl/SKILL.md` | Validação geométrica determinística de arquivos `.stl` via `scripts/validar_stl.py` antes do fatiamento. |
+| `validar-stl` | `.agents/skills/validar-stl/SKILL.md` | Validação geométrica determinística de arquivos `.stl` (inclui autointerseções) via `scripts/validar_stl.py` antes do fatiamento. |
 | `validar-fatiado` | `.agents/skills/validar-fatiado/SKILL.md` | Inspeção pós-fatiamento de `.goo`/`.ctb` (cabeçalho + ilhas, *suction cups* e *resin traps* via `UVtoolsCmd`). |
 | `calibracao-por-foto` | `.agents/skills/calibracao-por-foto/SKILL.md` | Fluxo rápido para iniciantes calibrarem exposição de resina via perfil pronto ou teste único UVtools + foto do celular. |
 | `diagnostico-e-log` | `.agents/skills/diagnostico-e-log/SKILL.md` | Investigação de falhas, extração automática de parâmetros do `.goo`/`.ctb`, proposta de ajustes confirmados e registro em `logs/`. |

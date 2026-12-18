@@ -36,6 +36,8 @@ def test_box_valida_e_volume_exato(tmp_path: Path) -> None:
     assert data["status"] == "ok"
     assert data["geometry"]["is_watertight"] is True
     assert data["geometry"]["normals_inverted"] is False
+    assert data["geometry"]["self_intersections"]["checked"] is True
+    assert data["geometry"]["self_intersections"]["pairs"] == 0
     assert data["volume"]["reliable"] is True
     assert data["volume"]["ml"] == pytest.approx(8.0, abs=0.01)
     assert data["build_volume_check"]["fits_current_orientation"] is True
@@ -119,3 +121,28 @@ def test_multiplos_corpos_desconexos_sem_scipy(tmp_path: Path) -> None:
 
     assert data["geometry"]["body_count"] == 2
     assert any("2 componentes desconexos" in w for w in data["warnings"])
+
+
+def test_autointersecao_reprova_malha(tmp_path: Path) -> None:
+    """Duas caixas sobrepostas: cada casca é fechada, mas as superfícies se cruzam."""
+    stl_file = tmp_path / "caixas_sobrepostas.stl"
+    box1 = trimesh.creation.box(extents=(10.0, 10.0, 10.0))
+    box2 = trimesh.creation.box(extents=(10.0, 10.0, 10.0))
+    box2.apply_translation((5.0, 0.0, 0.0))
+    combined = trimesh.util.concatenate([box1, box2])
+    combined.export(stl_file)
+
+    proc = run_cli(str(stl_file), "--json")
+    assert proc.returncode == 1, proc.stderr
+    data = json.loads(proc.stdout)
+
+    si = data["geometry"]["self_intersections"]
+    assert si["checked"] is True
+    assert si["pairs"] > 0
+    assert any("autointerseções" in c for c in data["critical_issues"])
+
+    skipped = run_cli(str(stl_file), "--skip-self-intersections", "--json")
+    assert skipped.returncode == 0, skipped.stderr
+    skip_data = json.loads(skipped.stdout)
+    assert skip_data["geometry"]["self_intersections"]["checked"] is False
+    assert skip_data["geometry"]["self_intersections"]["pairs"] is None

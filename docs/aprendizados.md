@@ -12,7 +12,7 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 
 ## Malha e Blender
 
-- *(Sem registros de campo ainda — adicione aqui ao resolver problemas reais no Blender/STL.)*
+- Valide autointerseções (`scripts/validar_stl.py`, `pairs = 0`) além de `watertight`: uma malha fechada pode ter faces que se cruzam e o fatiador acusa interseções.
 
 ## Fatiamento, Suportes e UVtools
 

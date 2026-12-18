@@ -7,9 +7,12 @@ Regras importantes:
   assume milímetros ('mm'), informa explicitamente essa premissa no relatório e
   permite informar a unidade de entrada via '--unit' (mm, cm, m, in).
 - Compatível nativamente com Windows 11 (Python 3.12+).
+- Inclui checagem determinística de autointerseções (pares de triângulos que se
+  cruzam), usando sweep-and-prune de AABBs + teste triângulo-triângulo
+  (Möller–Trumbore). Qualquer autointerseção é tratada como problema crítico (saída 1).
 
 Códigos de saída:
-  0 -> Malha válida (watertight, sem problemas geométricos críticos)
+  0 -> Malha válida (watertight, sem problemas geométricos críticos, 0 autointerseções)
   1 -> Malha carregada, porém com problemas geométricos críticos
   2 -> Erro de entrada/arquivo (inexistente, extensão inválida ou falha de leitura)
   3 -> Dependência ausente (ex.: trimesh ou numpy não instalado)
@@ -70,8 +73,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
         prog="validar_stl.py",
         description=(
             "Valida integridade geométrica, dimensões (mm) e volume (mL) de um arquivo STL "
-            "para impressão 3D em resina. Arquivos STL não carregam unidade física; use --unit "
-            "caso o modelo não esteja em milímetros."
+            "para impressão 3D em resina, incluindo checagem de autointerseções entre triângulos. "
+            "Arquivos STL não carregam unidade física; use --unit caso o modelo não esteja em milímetros."
         ),
     )
     parser.add_argument(
@@ -114,6 +117,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=600,
         help="Número de raios amostrados na superfície quando --check-thickness está ativo (padrão: 600).",
+    )
+    parser.add_argument(
+        "--skip-self-intersections",
+        action="store_true",
+        help=(
+            "Pula a checagem de autointerseções entre triângulos (mais rápida, porém menos rigorosa). "
+            "Por padrão a checagem é executada e qualquer autointerseção reprova a malha."
+        ),
     )
     parser.add_argument(
         "--json",
@@ -207,6 +218,166 @@ def estimate_thickness_mm(mesh: Any, samples: int = 600, seed: int = 42) -> dict
     }
 
 
+def detect_self_intersections(
+    vertices: "Any",
+    faces: "Any",
+    plane_eps: float = 1e-7,
+    bary_eps: float = 1e-7,
+    max_examples: int = 5,
+) -> dict[str, Any]:
+    """
+    Detecta pares de triângulos que se cruzam (autointerseções) na malha.
+
+    Fase ampla: sweep-and-prune no eixo X por AABB (com heap para expirar
+    intervalos ativos) + filtro de AABB em Y/Z. Robusto para malhas com
+    triângulos longos e sem estourar memória.
+    Fase estreita: Möller–Trumbore nas 6 arestas (segmento x triângulo) e, para
+    pares coplanares, teste de sobreposição por eixos separadores no plano.
+    """
+    import heapq
+    import numpy as np
+
+    faces_arr = np.asarray(faces, dtype=np.int64)
+    if len(faces_arr) == 0:
+        return {"pairs": 0, "tested_pairs": 0, "examples": []}
+    tris_all = np.asarray(vertices, dtype=np.float64)[faces_arr]
+    cross = np.cross(tris_all[:, 1] - tris_all[:, 0], tris_all[:, 2] - tris_all[:, 0])
+    area2 = np.linalg.norm(cross, axis=1)
+    valid = np.where(area2 * 0.5 > 1e-12)[0]      # ignora faces degeneradas
+    if len(valid) < 2:
+        return {"pairs": 0, "tested_pairs": 0, "examples": []}
+
+    tv = tris_all[valid]
+    fv = faces_arr[valid]
+    tmin = tv.min(axis=1)
+    tmax = tv.max(axis=1)
+    eps = 1e-9
+
+    # Fase ampla: sweep-and-prune em X, filtrando Y/Z vetorizado
+    order = np.argsort(tmin[:, 0], kind="mergesort")
+    active: set[int] = set()
+    heap: list[tuple[float, int]] = []
+    ii: list[np.ndarray] = []
+    jj: list[np.ndarray] = []
+    for i_raw in order:
+        i = int(i_raw)
+        xmin = float(tmin[i, 0])
+        while heap and heap[0][0] < xmin - eps:
+            _, old = heapq.heappop(heap)
+            active.discard(old)
+        if active:
+            A = np.fromiter(active, dtype=np.int64)
+            keep = (
+                (tmin[i, 1] <= tmax[A, 1] + eps) & (tmin[A, 1] <= tmax[i, 1] + eps)
+                & (tmin[i, 2] <= tmax[A, 2] + eps) & (tmin[A, 2] <= tmax[i, 2] + eps)
+            )
+            if keep.any():
+                Aj = A[keep]
+                ii.append(np.full(len(Aj), i, dtype=np.int64))
+                jj.append(Aj)
+        active.add(i)
+        heapq.heappush(heap, (float(tmax[i, 0]), i))
+    if not ii:
+        return {"pairs": 0, "tested_pairs": 0, "examples": []}
+    I = np.concatenate(ii)
+    J = np.concatenate(jj)
+
+    # exclui pares que compartilham vértice (adjacentes por construção)
+    FI, FJ = fv[I], fv[J]
+    share = (FI[:, :, None] == FJ[:, None, :]).any(axis=(1, 2))
+    I, J = I[~share], J[~share]
+    tested_pairs = int(len(I))
+    if tested_pairs == 0:
+        return {"pairs": 0, "tested_pairs": 0, "examples": []}
+
+    A = tv[I]      # (M, 3, 3)
+    B = tv[J]
+    na = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
+    nb = np.cross(B[:, 1] - B[:, 0], B[:, 2] - B[:, 0])
+    na_u = na / np.maximum(np.linalg.norm(na, axis=1), 1e-30)[:, None]
+    nb_u = nb / np.maximum(np.linalg.norm(nb, axis=1), 1e-30)[:, None]
+
+    # distâncias máximas dos vértices de um triângulo ao plano do outro
+    db = np.abs(np.einsum("mij,mj->mi", B - A[:, :1, :], na_u)).max(axis=1)
+    da = np.abs(np.einsum("mij,mj->mi", A - B[:, :1, :], nb_u)).max(axis=1)
+    coplanar = (db <= plane_eps) & (da <= plane_eps)
+
+    def seg_tri_hit(p: "Any", q: "Any", tri: "Any") -> "Any":
+        """Segmento p->q contra triângulo tri (Möller–Trumbore vetorizado)."""
+        v0 = tri[:, 0]
+        e1 = tri[:, 1] - v0
+        e2 = tri[:, 2] - v0
+        d = q - p
+        h = np.cross(d, e2)
+        det = np.einsum("ij,ij->i", e1, h)
+        scale = (
+            np.linalg.norm(e1, axis=1)
+            * np.linalg.norm(e2, axis=1)
+            * np.linalg.norm(d, axis=1)
+        )
+        ok = np.abs(det) > 1e-12 * np.maximum(scale, 1e-30)
+        inv = np.zeros_like(det)
+        inv[ok] = 1.0 / det[ok]
+        s = p - v0
+        u = inv * np.einsum("ij,ij->i", s, h)
+        qv = np.cross(s, e1)
+        v = inv * np.einsum("ij,ij->i", d, qv)
+        t = inv * np.einsum("ij,ij->i", e2, qv)
+        inside = (
+            (u >= -bary_eps) & (v >= -bary_eps) & (u + v <= 1.0 + bary_eps)
+            & (t >= -1e-9) & (t <= 1.0 + 1e-9)
+        )
+        return ok & inside
+
+    hit = np.zeros(tested_pairs, dtype=bool)
+
+    # pares não coplanares: Möller–Trumbore nas arestas
+    noncop = np.where(~coplanar)[0]
+    if len(noncop):
+        aa = A[noncop]
+        bb = B[noncop]
+        h = np.zeros(len(noncop), dtype=bool)
+        for i0, i1 in ((0, 1), (1, 2), (2, 0)):
+            h |= seg_tri_hit(aa[:, i0], aa[:, i1], bb)
+            h |= seg_tri_hit(bb[:, i0], bb[:, i1], aa)
+        hit[noncop] = h
+
+    # pares coplanares: eixos separadores no plano (n x aresta)
+    cop = np.where(coplanar)[0]
+    if len(cop):
+        ac = A[cop]
+        bc = B[cop]
+        nc = na_u[cop]
+        sep = np.zeros(len(cop), dtype=bool)
+        for tri in (ac, bc):
+            for i0, i1 in ((0, 1), (1, 2), (2, 0)):
+                e = tri[:, i1] - tri[:, i0]
+                ax = np.cross(nc, e)
+                ln = np.linalg.norm(ax, axis=1)
+                ax = ax / np.maximum(ln, 1e-30)[:, None]
+                pa = np.einsum("mij,mj->mi", ac, ax)
+                pb = np.einsum("mij,mj->mi", bc, ax)
+                sep |= (pa.max(1) < pb.min(1) - plane_eps) | (pb.max(1) < pa.min(1) - plane_eps)
+        hit[cop] = ~sep
+
+    hit_idx = np.where(hit)[0]
+    examples: list[dict[str, Any]] = []
+    for k in hit_idx[:max_examples]:
+        ca = A[k].mean(axis=0)
+        cb = B[k].mean(axis=0)
+        examples.append({
+            "face_a": int(valid[I[k]]),
+            "face_b": int(valid[J[k]]),
+            "centroid_a": [round(float(x), 4) for x in ca],
+            "centroid_b": [round(float(x), 4) for x in cb],
+        })
+    return {
+        "pairs": int(len(hit_idx)),
+        "tested_pairs": tested_pairs,
+        "examples": examples,
+    }
+
+
 def analyze_stl(
     stl_path: Path,
     input_unit: str,
@@ -215,6 +386,7 @@ def analyze_stl(
     check_thickness: bool = False,
     min_thickness_mm: float = 1.2,
     thickness_samples: int = 600,
+    skip_self_intersections: bool = False,
 ) -> tuple[dict[str, Any], int]:
     """Carrega e valida a malha STL utilizando trimesh e numpy."""
     try:
@@ -304,6 +476,19 @@ def analyze_stl(
     face_areas = mesh.area_faces
     degenerate_faces = int(np.sum(face_areas <= 1e-12))
 
+    # Autointerseções entre triângulos (checagem determinística padrão)
+    if skip_self_intersections:
+        self_intersections: dict[str, Any] = {
+            "checked": False,
+            "pairs": None,
+            "tested_pairs": None,
+            "examples": [],
+            "note": "Checagem pulada via --skip-self-intersections.",
+        }
+    else:
+        si = detect_self_intersections(mesh.vertices, mesh.faces)
+        self_intersections = {"checked": True, **si}
+
     # Componentes desconexos (trimesh.body_count/split exigem scipy ou networkx; fallback puro sem dependência extra)
     try:
         body_count = int(mesh.body_count)
@@ -339,6 +524,11 @@ def analyze_stl(
     if not is_volume:
         critical_issues.append(
             "A malha não forma um volume sólido válido segundo trimesh (is_volume=False)."
+        )
+    if self_intersections["checked"] and int(self_intersections["pairs"]) > 0:
+        critical_issues.append(
+            f"Detectadas {self_intersections['pairs']} autointerseções entre triângulos "
+            "(faces que se cruzam). Corrija a malha antes de fatiar."
         )
 
     if degenerate_faces > 0:
@@ -430,6 +620,7 @@ def analyze_stl(
             "boundary_edges": boundary_edges,
             "non_manifold_edges": non_manifold_edges,
             "degenerate_faces": degenerate_faces,
+            "self_intersections": self_intersections,
         },
         "dimensions_mm": {
             "x": round(dim_x, 3),
@@ -499,6 +690,11 @@ def print_human_report(report: dict[str, Any]) -> None:
     print(f"  Arestas de borda       : {geom['boundary_edges']}")
     print(f"  Arestas non-manifold   : {geom['non_manifold_edges']}")
     print(f"  Faces degeneradas      : {geom['degenerate_faces']}")
+    si = geom.get("self_intersections") or {}
+    if si.get("checked"):
+        print(f"  Autointerseccoes       : {si.get('pairs', 0)} pares (0 = OK)")
+    else:
+        print("  Autointerseccoes       : NAO VERIFICADAS (--skip-self-intersections)")
     print(f"  Numero de Euler        : {geom['euler_number']}")
 
     if report.get("thickness_check") is not None:
@@ -566,6 +762,7 @@ def main(argv: list[str] | None = None) -> int:
         check_thickness=args.check_thickness,
         min_thickness_mm=args.min_thickness_mm,
         thickness_samples=args.thickness_samples,
+        skip_self_intersections=args.skip_self_intersections,
     )
     if args.output_json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
