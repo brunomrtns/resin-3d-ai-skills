@@ -18,7 +18,11 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 - Não considere uma capa entregue antes de `scripts/validar_stl.py` saída `0`, previews renderizados da malha final e commit/push para `origin/main`.
 - Ao conformar relevo vetorial em superfície curva, subdivida a malha plana antes do raycast (aresta <= 0,30 mm) e só então mapeie `y = base(x,z) + offset`: sem subdivisão as faces longas atravessam o corpo e geram autointerseções.
 - Depois de conformar relevo no corpo curvo, rode `manifold3d` + `simplify(1e-3 mm)` e revalide: foi o que zerou os 2–3 pares residuais sem alterar o volume.
-- Para conferir leitura de texto gravado, renderize uma vista ortográfica reta do lado da arte além do preview 3/4: o ângulo do preview padrão distorce letras e número e parece espelhado.
+- Ao conferir leitura de texto gravado, renderize uma vista ortográfica reta do lado da arte além do preview 3/4: o ângulo do preview padrão distorce letras e número e parece espelhado.
+- Não use interpolação bilinear no heightfield de arte multi-nível (escudo com 3 profundidades): as rampas entre níveis imprimem como gravação "apagada"; use amostragem NEAREST com a imagem em resolução fina (texel <= 0,02 mm).
+- Antes de aceitar um corpo base "liso" de terceiros, meça a seção transversal (contagem de lados/aresta p90): o corpo LISO da capa BIC era um polígono de ~31 lados (arestas até 7,2 mm) e parecia "toda quadrada"; refine com `subdivide_to_size` + Taubin mascarado (congela cavidade e arestas vivas) e revalide.
+- Ao suavizar malha de peça funcional, congele por máscara a cavidade interna e as regiões de encaixe: na capa BIC a cavidade medida por seções (25,73 × 14,50 mm) ficou idêntica antes/depois, provando que o encaixe não mudou.
+- Quando a união conformal de texto em superfície curva deixar 1–10 pares de autointerseção residual, aplique `manifold3d` `simplify` com tolerância <= 5 µm (10× menor que a camada de 0,05 mm): zera os pares com variação de volume < 0,01% e mantém as arestas dos relevos intactas.
 
 ## Fatiamento, Suportes e UVtools
 
