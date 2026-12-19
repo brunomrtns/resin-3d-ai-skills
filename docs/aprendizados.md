@@ -13,6 +13,9 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 ## Malha e Blender
 
 - Valide autointerseções (`scripts/validar_stl.py`, `pairs = 0`) além de `watertight`: uma malha fechada pode ter faces que se cruzam e o fatiador acusa interseções.
+- Na capa BIC Flamengo, não use o boolean EXACT do Blender para unir a placa de relevo heightfield ao corpo curvo: ele deixou 152 autointerseções e 7 faces degeneradas; gere a placa fechada e una com `manifold3d` (`simplify` <= 1e-4 mm) e revalide até `pairs = 0`.
+- Confirme o lado da arte pela malha original antes de gerar o relevo: no `Scream_Bic_Sleeve_2.stl` o rosto está na face `-Y` (frente); a arte da capa deve ir na `-Y`, sem espelho em X, para aparecer legível no preview `frente`.
+- Não considere uma capa entregue antes de `scripts/validar_stl.py` saída `0`, previews renderizados da malha final e commit/push para `origin/main`.
 
 ## Fatiamento, Suportes e UVtools
 
