@@ -16,6 +16,9 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 - Na capa BIC Flamengo, não use o boolean EXACT do Blender para unir a placa de relevo heightfield ao corpo curvo: ele deixou 152 autointerseções e 7 faces degeneradas; gere a placa fechada e una com `manifold3d` (`simplify` <= 1e-4 mm) e revalide até `pairs = 0`.
 - Confirme o lado da arte pela malha original antes de gerar o relevo: no `Scream_Bic_Sleeve_2.stl` o rosto está na face `-Y` (frente); a arte da capa deve ir na `-Y`, sem espelho em X, para aparecer legível no preview `frente`.
 - Não considere uma capa entregue antes de `scripts/validar_stl.py` saída `0`, previews renderizados da malha final e commit/push para `origin/main`.
+- Ao conformar relevo vetorial em superfície curva, subdivida a malha plana antes do raycast (aresta <= 0,30 mm) e só então mapeie `y = base(x,z) + offset`: sem subdivisão as faces longas atravessam o corpo e geram autointerseções.
+- Depois de conformar relevo no corpo curvo, rode `manifold3d` + `simplify(1e-3 mm)` e revalide: foi o que zerou os 2–3 pares residuais sem alterar o volume.
+- Para conferir leitura de texto gravado, renderize uma vista ortográfica reta do lado da arte além do preview 3/4: o ângulo do preview padrão distorce letras e número e parece espelhado.
 
 ## Fatiamento, Suportes e UVtools
 
