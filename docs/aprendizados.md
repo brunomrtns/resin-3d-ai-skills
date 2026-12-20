@@ -23,6 +23,8 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 - Antes de aceitar um corpo base "liso" de terceiros, meça a seção transversal (contagem de lados/aresta p90): o corpo LISO da capa BIC era um polígono de ~31 lados (arestas até 7,2 mm) e parecia "toda quadrada"; refine com `subdivide_to_size` + Taubin mascarado (congela cavidade e arestas vivas) e revalide.
 - Ao suavizar malha de peça funcional, congele por máscara a cavidade interna e as regiões de encaixe: na capa BIC a cavidade medida por seções (25,73 × 14,50 mm) ficou idêntica antes/depois, provando que o encaixe não mudou.
 - Quando a união conformal de texto em superfície curva deixar 1–10 pares de autointerseção residual, aplique `manifold3d` `simplify` com tolerância <= 5 µm (10× menor que a camada de 0,05 mm): zera os pares com variação de volume < 0,01% e mantém as arestas dos relevos intactas.
+- Para relevo de texto na face oposta da peça, prefira a mesma placa heightfield da frente (grade <= 0,05 mm + raster via BVH) a sólidos conformados: nas capas GoT o heightfield deu SI=0 em 8/8 placas, enquanto o sólido conformado explodiu para 175 mil pares numa casa (defeito do flat amplificado pela conformação).
+- Para baixar imagens de referência de sites atrás de Cloudflare (awoiaf.westeros.org), use `curl.exe` com User-Agent de navegador: o `Invoke-WebRequest` do PowerShell é bloqueado com desafio JS.
 
 ## Fatiamento, Suportes e UVtools
 
