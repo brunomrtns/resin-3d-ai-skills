@@ -25,6 +25,8 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 - Quando a união conformal de texto em superfície curva deixar 1–10 pares de autointerseção residual, aplique `manifold3d` `simplify` com tolerância <= 5 µm (10× menor que a camada de 0,05 mm): zera os pares com variação de volume < 0,01% e mantém as arestas dos relevos intactas.
 - Para relevo de texto na face oposta da peça, prefira a mesma placa heightfield da frente (grade <= 0,05 mm + raster via BVH) a sólidos conformados: nas capas GoT o heightfield deu SI=0 em 8/8 placas, enquanto o sólido conformado explodiu para 175 mil pares numa casa (defeito do flat amplificado pela conformação).
 - Para baixar imagens de referência de sites atrás de Cloudflare (awoiaf.westeros.org), use `curl.exe` com User-Agent de navegador: o `Invoke-WebRequest` do PowerShell é bloqueado com desafio JS.
+- Quando o CHITUBOX acusar `intersect` > 1000 numa malha que passa no `validar_stl.py` com 0 autointerseções, procure slivers (pares de faces quase coincidentes/sobreposição coplanar) por teste de sobreposição real com Shapely: no M4 Spikes eram 2.574 pares de micro-vértices a 8–30 µm; `manifold3d.simplify`, `pymeshfix` e edge-flip não resolvem isso.
+- Para zerar slivers com sobreposição coplanar, use solda por `cKDTree` + DSU de micro-clusters (40 µm, centroide) com dedup apenas de faces de mesmo winding, mantendo o maior componente e fechando micro-buracos com `pymeshfix`; se restar 1 bowtie (faces que só compartilham 1 vértice), afaste em 6 µm os vértices não compartilhados (sub-pixel) até a auditoria Shapely dar 0 sobreposições — no M4 deu volume −0,03%, limites idênticos e `validar_stl.py` saída 0.
 
 ## Fatiamento, Suportes e UVtools
 
