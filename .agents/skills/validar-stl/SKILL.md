@@ -97,6 +97,7 @@ Entregue o resultado sempre em tabela com números reais do script — **nunca a
 ## Próximo Passo Recomendado
 
 - **Se houver falhas críticas (`código 1`)**:
+  - Para **zerar autointerseções** (`self_intersections.pairs > 0`) preservando volume, dimensões e topologia: execute `.\.venv\Scripts\python.exe scripts\reparar_autointersecoes.py "<entrada.stl>" "<saida_si0.stl>"` (self-union booleana via manifold3d, com `--verificar` para auditar pares antes/depois) e revalide com `validar_stl.py`.
   - Para reparo pesado rápido em Python puro (buracos, malha não-watertight, fragmentos soltos): execute `.\.venv\Scripts\python.exe scripts\reparar_stl.py "<entrada.stl>" "<saida_reparada.stl>"` e revalide com `validar_stl.py`.
   - Para ajustes de cena/escala ou reparo manual guiado: encaminhe para a skill `prep-malha-blender`.
 - **Se aprovado (`código 0`)**: opcionalmente gere 2 previews visuais com `scripts\render_preview.py` (para avaliar orientação e suportes) e prossiga para fatiamento no CHITUBOX + `validar-fatiado`.

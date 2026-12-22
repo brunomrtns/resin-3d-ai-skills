@@ -69,7 +69,7 @@ Qualquer agente de IA (Antigravity, Claude, Devin, Codex, Cursor ou outro compat
 9. **Lembrete obrigatório de perfil do CHITUBOX antes de fatiar/imprimir (pedido explícito do usuário)**: sempre que o usuário mencionar que vai mandar um arquivo para impressão ou fatiar uma peça na Saturn 3 Ultra, **lembre-o explicitamente** de conferir qual perfil está ativo no CHITUBOX:
    - **`Ceramic Grey - CHAVEIROS NA MESA (Base 18s)`** → usar **apenas** para chaveiros chapados direto na mesa (`0°`, sem suporte, com micro-chanfro de `0,4 mm` na base).
    - **`Ceramic Grey - PECAS COM SUPORTE (Base 26s)`** → usar para miniaturas, estatuetas, M4 18× ou qualquer peça impressa sobre raft e suportes.
-10. **Zero autointerseções (obrigatório antes do fatiamento)**: toda malha STL deve ser validada com `scripts/validar_stl.py`, que já executa checagem determinística embutida de autointerseções entre triângulos (`geometry.self_intersections`). Qualquer par de faces que se cruza reprova a malha (saída `1`); a IA deve corrigir a causa (não apenas mascarar no fatiador) e revalidar até `pairs = 0` com saída `0`. Não use `--skip-self-intersections` para aprovar peça destinada à impressão.
+10. **Zero autointerseções (obrigatório antes do fatiamento)**: toda malha STL deve ser validada com `scripts/validar_stl.py`, que já executa checagem determinística embutida de autointerseções entre triângulos (`geometry.self_intersections`). Qualquer par de faces que se cruza reprova a malha (saída `1`); a IA deve corrigir a causa (não apenas mascarar no fatiador) e revalidar até `pairs = 0` com saída `0`. Não use `--skip-self-intersections` para aprovar peça destinada à impressão. Para zerar os pares preservando a geometria (volume, dimensões e topologia idênticos), use `scripts\reparar_autointersecoes.py` (self-union booleana via manifold3d) e revalide em seguida com `validar_stl.py`.
 
 ---
 
@@ -95,6 +95,9 @@ Consulte `hardware/ambiente-local.md` (se existir localmente; caso contrário, u
 # 1b. Preparo/reparo conservador no Blender (headless, aceita STL/OBJ/FBX/PLY/GLB/BLEND) + preview visual (2 ou 4 ângulos)
 blender --background --python scripts\prep_malha_blender.py -- "C:\Modelos\peca.stl" "C:\Modelos\peca_preparada.stl" --repair
 blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_preparada.stl" --out-dir "C:\Temp\previews" --views 4
+
+# 1c. Zeragem de autointerseções via self-union booleana (manifold3d; preserva volume, dimensões e topologia)
+.\.venv\Scripts\python.exe scripts\reparar_autointersecoes.py "C:\Modelos\peca_preparada.stl" "C:\Modelos\peca_si0.stl"
 
 # 2. Validação geométrica pré-fatiamento (.stl) + espessura mínima (raycast)
 .\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca_preparada.stl" --build-volume 218.88,122.88,260 --check-thickness
