@@ -51,7 +51,9 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 
 ## Fatiamento, Suportes e UVtools
 
-- *(Sem registros de campo ainda — adicione aqui ao resolver problemas reais no CHITUBOX/UVtools.)*
+- No kit Potinhos_Cigarro_STL (corpo + tampa roscada, 23 temas com mesmo corpo): **corpo** já vem orientado para impressão direta na mesa (base plana Ø~28 mm no z=0, boca para cima), sem suportes; parede ~4,3 mm, piso interno ~1,4 mm, rosca externa de 1,1 mm de profundidade e passo ~4,4 mm (uma entrada). Não tombar o corpo: o piso interno vira teto de Ø23 mm e a rosca vai para a mesa.
+- **Tampa roscada**: na orientação do arquivo (saia/rim no z=0, topo/arte para cima) a saia sela a cavidade contra a mesa (~12,9 mL de resina presa) e o teto interno é um disco cego de Ø23 mm a ~25 mm de altura que fecha ~+320 mm² de área de camada de uma vez; exige suportes internos apenas sob o teto (r < 11,5 mm), sem tocar a rosca interna (z 0–11 mm) nem o assento cônico de vedação (z 11,5–15 mm, ~41° de overhang). Só `Tampa_Lisa.stl` (sem ornamento) aceita ser virada de cabeça para baixo (topo plano Ø~24 mm na mesa, sem suportes); nas tampas temáticas o ornamento 3D no topo + relevos laterais impedem virar.
+- Nos arquivos temáticos do potinho a tampa tem **2 cascas watertight separadas** (tampa + ornamento 3D embutido ~0,3 mm no topo, ~0,2 mL): fatiar as duas juntas (a sobreposição funde na impressão); o corpo tem 1 casca. `00_Base_Lisa/Corpo_Liso.stl` acusa 1 autointerseção no `validar_stl.py` (reparar com `scripts/reparar_autointersecoes.py` antes de fatiar).
 
 ## Resinas, Calibração e Impressão (Saturn 3 Ultra)
 
