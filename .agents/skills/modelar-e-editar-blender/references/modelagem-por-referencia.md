@@ -2,6 +2,8 @@
 
 Use esta referência quando o usuário anexar uma foto ou arte conceitual e pedir para modelar uma peça/prop imprimível em resina no Blender.
 
+> **Atalho determinístico para logos/arte raster (fundo escuro, arte clara)**: se o pedido for "transformar a imagem/logo em 3D com relevo" (não modelagem manual livre), use o pipeline `scripts\imagem_para_heightmap.py` (Blender decodifica) + `scripts\heightmap_para_stl.py` (.venv gera emblema estanque em alto-relevo) e valide com `scripts\validar_stl.py --check-thickness` — ele preserva tons e detalhes da imagem em relevo físico sem booleanas. A modelagem manual abaixo continua sendo o caminho para props/peças com geometria própria.
+
 ---
 
 ## 1. Análise Prévia (antes de qualquer comando no Blender)

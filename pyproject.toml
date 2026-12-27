@@ -9,6 +9,7 @@ dependencies = [
     "numpy>=1.26",
     "pymeshfix>=0.16",
     "rtree>=1.2",
+    "scipy>=1.11",
     "trimesh>=4.0",
 ]
 

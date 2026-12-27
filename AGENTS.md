@@ -99,6 +99,10 @@ blender --background --python scripts\render_preview.py -- "C:\Modelos\peca_prep
 # 1c. Zeragem de autointerseções via self-union booleana (manifold3d; preserva volume, dimensões e topologia)
 .\.venv\Scripts\python.exe scripts\reparar_autointersecoes.py "C:\Modelos\peca_preparada.stl" "C:\Modelos\peca_si0.stl"
 
+# 1d. Logo/foto -> emblema 3D em alto-relevo (2 etapas: Blender decodifica a imagem; .venv gera a malha estanque)
+blender --background --python scripts\imagem_para_heightmap.py -- "C:\Modelos\logo.jpg" "C:\Modelos\logo"
+.\.venv\Scripts\python.exe scripts\heightmap_para_stl.py "C:\Modelos\logo_heightmap.npy" "C:\Modelos\emblema_relevo.stl" --saturacao "C:\Modelos\logo_saturacao.npy" --envelope-mm 100,66.7 --relevo-mm 4 --base-mm 2 --margem-mm 4 --pitch-mm 0.15
+
 # 2. Validação geométrica pré-fatiamento (.stl) + espessura mínima (raycast)
 .\.venv\Scripts\python.exe scripts\validar_stl.py "C:\Modelos\peca_preparada.stl" --build-volume 218.88,122.88,260 --check-thickness
 
