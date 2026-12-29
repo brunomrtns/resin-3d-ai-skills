@@ -1,6 +1,8 @@
 # Diagnóstico de Falha de Adesão — Capa de Isqueiro BIC Flamengo `Pelezin` (2 tentativas) vs `Vitor Luiz` (sucesso)
 
-> Registro de **investigação de arquivos fatiados** (sem fotos/descrição física completa da falha). Preenchido em `logs/TEMPLATE.md` (Modo Rápido + Diagnóstico).
+> Registro de **investigação de arquivos fatiados**. Preenchido em `logs/TEMPLATE.md` (Modo Rápido + Diagnóstico).
+>
+> **Sintoma físico confirmado pelo usuário:** nas 2 tentativas do `Pelezin`, **nada ficou preso na mesa** (nenhuma base/peça na plataforma). Resíduo no tanque/película e se houve *Tank Clean* entre as tentativas: `NAO VERIFICADO`.
 
 ---
 
@@ -16,11 +18,11 @@
 | **Exposição normal / base / camada** | `3,1 s / 26,0 s × 4 camadas + 5 de transição (22,18 → 6,92 s) / 0,05 mm` |
 | **Temperatura ambiente / Película** | `Não informado` / `Não informado` |
 | **Perfil CHITUBOX** | `Ceramic Grey - PECAS COM SUPORTE (Base 26s)` *(inferido pela base 26 s do arquivo; confirmar no CHITUBOX)* |
-| **Resultado geral** | **Pelezin: Falha de adesão (2 tentativas)** / **Vitor Luiz: fixou** |
+| **Resultado geral** | **Pelezin: Falha de adesão à plataforma (2 tentativas; nada ficou preso na mesa)** / **Vitor Luiz: fixou** |
 
 **Resumo em 1–2 linhas**:
-- Os dois `.ctb` têm **base, pegada, exposições, levantamentos e camadas até 54,25 mm efetivamente idênticos**; a única diferença relevante está no relevo do nome entre **z = 54,30 e 58,10 mm**, onde `Pelezin` dá o maior salto isolado de área nova (`+8,82 mm²` em uma camada).
-- Se a falha ocorreu **na mesa/desde o início**, o arquivo não explica a diferença entre as peças (causa é processo/adesão + margem baixa de 143 mm² de contato); se a peça soltou **por volta de 54,3 mm**, o relevo do `Pelezin` é o único gatilho candidato no arquivo. **Sintoma físico ainda `NAO VERIFICADO`.**
+- Os dois `.ctb` têm **base, pegada, posições, exposições, levantamentos e camadas até 54,25 mm efetivamente idênticos**; a única diferença relevante está no relevo do nome entre **z = 54,30 e 58,10 mm**, onde `Pelezin` dá o maior salto isolado de área nova (`+8,82 mm²` em uma camada).
+- Como **nada ficou na mesa**, o arquivo **não explica** a diferença entre Pelezin e Vitor: a causa é falha de adesão à plataforma (processo + margem baixa de contato de `~143 mm²` sem raft/brim/suportes), não um defeito exclusivo do fatiado do Pelezin.
 
 ---
 
@@ -59,15 +61,15 @@
 | Única divergência relevante | ALERTA (só Pelezin) | `L1085` z=54,30 mm: Pelezin salta `153,29 → 161,34 mm²` (`+8,05 mm²`, +5,3%) e adiciona **`+8,82 mm²` de área nova sem apoio em 1 camada** (22 componentes; maiores 1,53 / 1,44 / 1,43 mm²). Vitor só faz salto equivalente em `L1097` z=54,90 mm (`+6,25 mm²` novos). Pelezin mantém +~9 mm² extras até `L1161` z=58,10; Vitor reduz em `L1150` z=57,55 |
 | Natureza da divergência | OK (informativo) | Imagens das camadas mostram relevo externo do nome (protrusão para fora da parede); **não** forma cavidade fechada nem componente ilha (1 componente conexo por camada) |
 | Ilhas / suction cups / resin traps formais (UVtools) | `NAO VERIFICADO` | `UVtoolsCmd` não instalado; `validar_fatiado.py` não lê o magic `0x12FD0107`. Decodificação própria mostra cavidade central aberta (sem ocluir) e 1 componente por camada, mas não substitui a checagem oficial do UVtools |
-| Sintoma físico da falha (onde soltou, panqueca na película, etc.) | `NAO VERIFICADO` | Falta descrição/foto do resíduo na mesa e na película; sem isso não é possível fechar se a falha foi na base ou a ~54 mm |
-| Causa raiz lacrada | `NAO LACRADA` | Depende do sintoma físico: ver hipóteses abaixo |
+| Sintoma físico da falha | **CONFIRMADO** | Usuário confirmou: **nada ficou preso na mesa nas 2 tentativas do Pelezin**. Formato do resíduo no tanque/película e eventual *Tank Clean* entre tentativas não foram informados |
+| Causa raiz lacrada | **Falha de adesão à plataforma (não é diferença de arquivo)** | Base/contato/exposição/lift idênticos ao Vitor; contato na mesa é só um anel de `143,29 mm²` (`~24%` do envelope externo `29,3 × 20,6 mm`) em peça oca de `71,2 mm`, sem raft/brim/suporte. O gatilho exato do processo (nivelamento/Z=0, mesa oleosa/contaminada, resina fria, película/detritos) permanece `NAO VERIFICADO`; o salto do relevo em z=54,30 mm não explica uma falha já na base |
 
 ---
 
 ## 4. Diagnóstico e Próximos Passos
 
-- **Hipótese A — falhou já na base / nada ficou na mesa**: o arquivo **não explica** a diferença Pelezin × Vitor (base, contato e exposição idênticos ao nível de ruído de rasterização). A margem de adesão é baixa (peça oca de 71,2 mm presa por um anel de apenas ~143 mm², sem raft/brim/suporte) e a falha fica dependente de processo: nivelamento/Z=0, mesa oleosa ou contaminada, resina fria/mal misturada, película/detritos, ou variação aleatória. Se a 1ª tentativa deixou resina curada na película e não houve *Tank Clean* + filtragem, a 2ª tentativa repete a falha.
-- **Hipótese B — soltou/rompeu por volta de 54,3 mm** (parte inferior de ~54 mm ficou na mesa): único gatilho candidato no arquivo é o relevo do nome do `Pelezin`, com salto de `+8,82 mm²` de área nova sem apoio em uma única camada em z=54,30 mm (maior que qualquer salto do `Vitor`).
-- **Segurança antes de nova tentativa**: se houver resina curada na película, fazer *Tank Clean* curto (`10–15 s`, nunca `60 s`) e filtrar a resina; não usar espátula metálica. Conferir nivelamento dos 4 pontos, limpeza da mesa com IPA e temperatura da resina.
-- **Ajuste único proposto (aguardando confirmação)**: se falhou na base, aumentar a área de adesão do `Pelezin` com **raft/brim ou suportes** (peça elevada, perfil `Ceramic Grey - PECAS COM SUPORTE (Base 26s)`); se falhou em ~54,3 mm, suportar o relevo do nome ou reorientar levemente para reduzir o salto de seção.
+- **Diagnóstico**: com "nada ficou na mesa", a falha é de **adesão à plataforma**. Os dois arquivos são equivalentes na base (diferença de `0,01 mm²` e `51 px` de borda) e nos parâmetros; portanto o `.ctb` do `Pelezin` **não é a causa**. A peça tem margem de adesão baixa (anel de `~143 mm²` para uma capa oca de `71,2 mm`, impressa direto na mesa sem raft/brim/suporte), então qualquer desvio de processo derruba a adesão. O Vitor ter fixado na mesma resina é compatível com margem no limite, não com uma vantagem geométrica relevante.
+- **Se a 1ª tentativa deixou resina curada na película** e não houve *Tank Clean* + filtragem, a 2ª tentativa repete a falha — inspecionar o tanque antes de tentar de novo.
+- **Segurança (obrigatório antes de qualquer nova tentativa)**: se houver resina curada na película, fazer *Tank Clean* curto (`10–15 s`, nunca `60 s`) e filtrar a resina; não usar espátula metálica. Conferir nivelamento dos 4 pontos, limpeza da mesa com IPA e temperatura/homogeneização da resina.
+- **Ajuste único proposto (aguardando aprovação do usuário)**: re-fatiar o `Pelezin` com **raft/brim ou suportes** para ampliar a área de adesão na mesa (peça elevada sobre base, mantendo o perfil `Ceramic Grey - PECAS COM SUPORTE (Base 26s)`); não alterar exposição/lift na mesma rodada.
 - **Lembrete de perfil CHITUBOX**: `Ceramic Grey - PECAS COM SUPORTE (Base 26s)` para peça sobre raft/suportes; `Ceramic Grey - CHAVEIROS NA MESA (Base 18s)` só para chaveiro chapado a 0° direto na mesa.
