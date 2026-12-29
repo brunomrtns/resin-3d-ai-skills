@@ -53,6 +53,9 @@ Registro vivo de regras aprendidas com uso real, erros resolvidos e correções 
 - Ao filtrar componentes pequenos com `scipy.ndimage.label`, construa `manter[1:] = areas[1:] >= min` e retorne `manter[rotulos]`: a expressão `~remover[rotulos]` trata o rótulo 0 (fundo) como conteúdo e vaza o fundo — e o bug só dispara com 2+ componentes, então cubra com teste multi-componente cujo aspecto difere do quadro.
 - Confirme orientação e fidelidade de relevo raster por correlação da projeção max-z (faces com `normal_z > 0,5` splatadas em grade) contra o heightmap original, com controles espelhado/invertido: watertight e autointerseção não detectam arte espelhada ou de cabeça para baixo (corr correta 0,90 vs 0,58/0,24 nos controles do emblema logo).
 
+- Para trocar o relevo da face traseira de uma capa já validada sem refazer a frente, extraia o perfil externo `base(x)` da seção limpa (plano horizontal sem relevo) e intersecte a malha com o semi-espaço conformado `y <= base(x)` via `manifold3d`: no Targaryen removeu frase + T antigos até a superfície do corpo preservando frente, cavidade e bevels (volume -0,005%), e a união dos novos relevos em grade conforme + `simplify(1e-4)` fechou com `SI = 0`.
+- Na face traseira `+Y` de um modelo (vista por fora, câmera olhando para `-Y`), o texto lido da esquerda para a direita exige os glifos espelhados em X no espaço do modelo; sem espelhar o render ortográfico mostra a frase ao contrário, e watertight/SI não detectam isso — sempre renderize a vista ortográfica traseira antes de entregar.
+
 ## Fatiamento, Suportes e UVtools
 
 - No kit Potinhos_Cigarro_STL (corpo + tampa roscada, 23 temas com mesmo corpo): **corpo** já vem orientado para impressão direta na mesa (base plana Ø~28 mm no z=0, boca para cima), sem suportes; parede ~4,3 mm, piso interno ~1,4 mm, rosca externa de 1,1 mm de profundidade e passo ~4,4 mm (uma entrada). Não tombar o corpo: o piso interno vira teto de Ø23 mm e a rosca vai para a mesa.
