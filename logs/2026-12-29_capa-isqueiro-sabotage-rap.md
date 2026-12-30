@@ -81,3 +81,37 @@
 - [ ] Abrir cada STL no CHITUBOX e confirmar `intersect = 0`; conferir orientação/drenagem da peça oca e validar o `.goo`/`.ctb` com `scripts/validar_fatiado.py` antes de imprimir.
 - [ ] Se quiser inverter o sentido da palavra SABOTAGE (ler de baixo para cima), basta girar a arte em 90° anti-horário e regerar; mesma coisa para ajustar tamanho da frase (reduzir α máximo alivia a compressão visual das letras nas bordas da traseira).
 - [ ] Após imprimir, registrar resultado real com `scripts/ler_fatiado.py --gerar-log` (resina, lote, temperatura, película, exposição e resultado).
+
+---
+
+## 5. Correção de Erros (2ª rodada, 2026-12-29) - Espessura + Micro-Slivers
+
+> Escaneamento pedido pelo usuário: "escanear e corrigir os erros" das capas Taylaninha + 2 Sabotage. Arquivos movidos pelo usuário para `capa de isqueiros\sabotage\` (hashes conferidos: originais intactos).
+
+### Diagnóstico (auditoria rtree + Shapely + cKDTree, além do `validar_stl.py`)
+
+| Capa | Erros encontrados |
+| --- | --- |
+| `Targaryen_Bic_Sleeve_2_TAYLANINHA_DO_PODER.stl` | **Nenhum** (já corrigida na 1ª rodada: SI=0, 0 sobreposições coplanares, 0 arestas `< 1e-3 mm`, Pct5 1,633 mm sem alerta) - nenhum arquivo alterado |
+| `Sabotage_Stencil_Bic_Sleeve_2.stl` | **[ALERTA] Espessura fina** (Pct5 `0,885 mm < 1,20 mm` pelas paredes dos traços do relevo 0,80 mm); `8.166` faces `< 1e-4 mm²`; menor aresta `61 µm`; `44` arestas `< 1e-3 mm`; `22` pares de vértices `< 1e-3 mm` (1 par `< 0,1 µm`) |
+| `Sabotage_RapCompromisso_Bic_Sleeve_2.stl` | Sem alerta oficial, mas `5.049` faces `< 1e-4 mm²`, menor aresta `266 µm`, `16` arestas `< 1e-3 mm`, `8` pares de vértices `< 1e-3 mm` |
+
+As 3 malhas tinham **0 autointerseções e 0 sobreposições coplanares reais** (auditoria rtree 3D + teste exato por Mõller-Trumbore/Shapely em ~2 milhões de pares candidatos cada) - os micro-slivers são herança do `simplify(1e-4)` float32 do pipeline conformal curvo.
+
+### Correções aplicadas
+
+1. **Capa Stencil - alerta de espessura**: relevo rebaixado de `0,80` para `0,65 mm` (maior relevo que passa no critério com folga: varredura 0,80→Pct5 `1,064` [alerta], 0,75→`0,943` [alerta], 0,70→`1,145` [alerta], **0,65→`1,417` [aprovado]**, 0,60→`1,332`). Regeração pelo mesmo pipeline (SDFs e mapeamento idênticos; frente, traseira, cavidade e bevels preservados).
+2. **Micro-slivers (2 capas)**: solda de micro-clusters `cKDTree`+DSU com limiar `0,012 mm` (12 µm, 10× abaixo da menor feição da grade de 0,07 mm) + dedup de faces + maior componente + `pymeshfix` para fechar micro-buracos. Varredura de limiares com checagem de SI por limiar: `0,004`→SI=1, `0,006`→SI=0, `0,008`→SI=0, `0,010`→SI=1 (retriangulação azarada do pymeshfix), **`0,012`→SI=0 (escolhido)**.
+3. Tentativa **rejeitada**: `scripts\reparar_autointersecoes.py` (self-union) sobre a malha soldada com 1 par de sliver cruzando: piorou para `13` pares + não-watertight - self-union resolve sobreposição coplanar/membranas duplicadas (caso M4), não sliver perpendicular cruzando a superfície.
+
+### Resultado final (validado com `scripts/validar_stl.py --check-thickness` + auditoria)
+
+| Arquivo | Vértices/Faces | Volume (mm³) | Dimensões (mm) | SI / Sobrepos. | Espessura mín/Pct5/med | Tiny `< 1e-4` | Menor aresta | SHA-256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `sabotage\Sabotage_Stencil_Bic_Sleeve_2.stl` | 147.314 / 294.628 | 11.118,7 | 30,072 × 20,096 × 71,200 | 0 / 0 | 0,312 / **1,405** / 2,087 (sem alerta) | 4.363 (era 8.166) | 12 µm, 0 arestas `< 0,01 mm` | `627D06BD5A3E91723330EA3CE2AD01C6056DCF0D71ECD4D9309F2F8BE979CDCF` |
+| `sabotage\Sabotage_RapCompromisso_Bic_Sleeve_2.stl` | 123.538 / 247.076 | 10.953,8 | 30,594 × 20.396 × 71,200 | 0 / 0 | 0,231 / **1,306** / 2.064 (sem alerta) | 2.995 (era 5.049) | 12 µm, 0 arestas `< 0,01 mm` | `7363B5EC8FD440C28471ACE9C986D57EA3319716511EDB6D13C2B116C6738FA9` |
+
+- Volumes: Stencil `-0,015%` vs regeração 0,65 mm (solda remove ~1,6 mm³ de slivers); Rap `-0,0006%` vs original. Cavidade do encaixe e encaixe preservados (dims X/Y/Z idênticas).
+- Originais preservados em `%TEMP%\opencode\capas_fix\backup\` (`5315B06B...` Stencil / `AAD28222...` Rap).
+- Previews regenerados em `capa de isqueiros\previews_sabotage\` (ortográficas frente/trás + 3/4). O relevo da Stencil agora é `0,65 mm` (antes 0,80) - diferença visual mínima, exigida para eliminar o alerta de espessura.
+- Taylaninha (`Capa_GameOfThrones\STL_PARA_IMPRIMIR\Targaryen_Bic_Sleeve_2_TAYLANINHA_DO_PODER.stl`): **sem alteração** (SHA `A1C6E4D5...` inalterado).
